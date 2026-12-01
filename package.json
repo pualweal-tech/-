@@ -6,7 +6,6 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "build:pages": "tsc && vite build --outDir docs",
     "preview": "vite preview"
   },
   "dependencies": {
