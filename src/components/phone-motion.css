@@ -1,0 +1,44 @@
+/* Active phone content is opaque and mounted once; CSS never crossfades entire screens. */
+.phone-motion-shell .phone-current-screen{opacity:1;isolation:isolate;contain:paint}
+.phone-motion-shell .phone-notes-layer{background:#fbf8f0}
+.phone-motion-shell .phone-film-layer{background:#0d2228}
+.phone-motion-shell .phone-screen-enter{animation:phone-content-settle .28s cubic-bezier(.2,.75,.25,1) both}
+@keyframes phone-content-settle{from{transform:translateY(7px)}to{transform:translateY(0)}}
+.phone-route-map{background:linear-gradient(180deg,#273f3d 0%,#263d3b 35%,#1f3432 100%)}
+.phone-route-map svg{filter:none!important}
+.phone-route-map .route-dash{animation:none!important}
+.phone-motion-shell .phone-home{mix-blend-mode:normal;background:#ffffffb8}
+.phone-motion-shell[data-screen=notes] .phone-home{background:#314c4070}
+.phone-motion-shell .phone-map-title{pointer-events:none}
+.phone-motion-shell .phone-trip-sheet{padding:0 12px 20px;transform:translateY(calc(100% - 44px));transition:transform .42s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.phone-motion-shell .phone-trip-sheet.is-open{transform:translateY(0)}
+.phone-sheet-toggle{position:relative;display:flex;width:100%;height:44px;align-items:center;justify-content:center;gap:7px;background:#fff;color:#53685f;font-size:10px;line-height:1.4;padding:11px 0 0;touch-action:manipulation}
+.phone-sheet-grip{position:absolute;top:7px;width:28px;height:4px;left:calc(50% - 14px);border-radius:10px;background:#d2dbd5}
+.phone-sheet-toggle>svg{transition:transform .24s ease}
+.phone-trip-sheet.is-open .phone-sheet-toggle>svg{transform:rotate(180deg)}
+.phone-sheet-toggle:focus-visible,.phone-motion-shell .film-play:focus-visible{outline:2px solid #ff7296;outline-offset:-3px}
+.phone-sheet-content h4{font-size:11px;font-weight:650;letter-spacing:-.02em;line-height:1.6}
+.phone-sheet-content>p{font-size:9px;color:#84908f;margin:3px 0 9px;line-height:1.6}
+.phone-sheet-content[aria-hidden=true]{pointer-events:none}
+.phone-motion-shell .film-play{backdrop-filter:none;-webkit-backdrop-filter:none;background:#1839368c;transition:background .18s}
+.phone-motion-shell .film-play:hover{background:#214c45c9}
+.phone-film-chapters{display:flex;gap:5px;height:4px;background:transparent;overflow:visible;isolation:isolate}
+.phone-film-chapters>span{flex:1;display:block;height:100%;border-radius:4px;background:#ffffff4a;overflow:hidden}
+.phone-film-chapters>span>i{display:block;height:100%;width:100%;background:#ff8ca9;transform-origin:left center;border-radius:4px}
+.phone-motion-shell .film-time{font-variant-numeric:tabular-nums}
+@media(max-height:760px) and (min-width:900px){.phone-motion-shell .phone-trip-sheet{padding-bottom:12px}.phone-sheet-toggle{height:40px;font-size:9px}.phone-motion-shell .phone-trip-sheet:not(.is-open){transform:translateY(calc(100% - 40px))}.phone-sheet-content>p{margin-bottom:6px}.phone-sheet-content h4{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.phone-motion-shell .phone-screen-enter{animation:none}.phone-motion-shell .phone-trip-sheet,.phone-sheet-toggle>svg{transition:none}}
+
+/* Reserve separate tracks so the region names and final waypoint stay clear
+   of the itinerary panel at both laptop and presentation heights. */
+.phone-motion-shell .phone-map-layer {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding-top: clamp(37px, 5.6svh, 55px);
+}
+.phone-motion-shell .phone-map-title { position: static; }
+.phone-motion-shell .phone-map-title h3 { margin: 3px 0 1px; }
+.phone-motion-shell .phone-map-title p { line-height: 1.4; }
+.phone-motion-shell .phone-route-map { min-height: 0; background: transparent; }
+.phone-motion-shell .phone-map-layer > .phone-route-map svg { inset: 6px 0; width: 100%; height: calc(100% - 12px); }
+.phone-motion-shell .phone-trip-sheet { position: relative; }

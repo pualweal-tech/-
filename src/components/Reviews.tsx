@@ -22,7 +22,7 @@ export const Reviews: React.FC = () => {
           {/* Card 1: Video Card (Courtney Allan, Hitchhiker) */}
           <div className="w-[260px] sm:w-[280px] h-[380px] rounded-3xl overflow-hidden relative flex-shrink-0 shadow-soft-float group cursor-pointer">
             <img 
-              src="/assets/草原山脉竖屏.jpg" 
+              src="./assets/草原山脉竖屏.jpg" 
               alt="Courtney Allan" 
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
             />
@@ -30,7 +30,7 @@ export const Reviews: React.FC = () => {
 
             {/* Author tag */}
             <div className="absolute top-4 left-4 flex items-center gap-2">
-              <img src="/assets/image1_181_349.png" alt="Avatar" className="w-8 h-8 rounded-full border border-white" />
+              <img src="./assets/image1_181_349.png" alt="Avatar" className="w-8 h-8 rounded-full border border-white" />
               <div className="text-white">
                 <div className="text-xs font-bold leading-none">Courtney Allan</div>
                 <div className="text-[9px] uppercase tracking-wider text-white/70">HITCHHIKER</div>
@@ -81,14 +81,14 @@ export const Reviews: React.FC = () => {
           {/* Card 3: Video Card (Alex Hubin, Adventurer) */}
           <div className="w-[260px] sm:w-[280px] h-[380px] rounded-3xl overflow-hidden relative flex-shrink-0 shadow-soft-float group cursor-pointer">
             <img 
-              src="/assets/藏地竖屏.jpg" 
+              src="./assets/藏地竖屏.jpg" 
               alt="Alex Hubin" 
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
 
             <div className="absolute top-4 left-4 flex items-center gap-2">
-              <img src="/assets/image7_181_349.png" alt="Avatar" className="w-8 h-8 rounded-full border border-white" />
+              <img src="./assets/image7_181_349.png" alt="Avatar" className="w-8 h-8 rounded-full border border-white" />
               <div className="text-white">
                 <div className="text-xs font-bold leading-none">Alex Hubin</div>
                 <div className="text-[9px] uppercase tracking-wider text-white/70">ADVENTURER</div>

@@ -38,7 +38,7 @@ export const InteractiveTripModes: React.FC = () => {
                     {/* Top Map Segment */}
                     <div className="h-44 w-full rounded-2xl overflow-hidden relative shadow-inner">
                       <img 
-                        src="/assets/image2_181_349.png" 
+                        src="./assets/image2_181_349.png" 
                         alt="Palenque Map" 
                         className="w-full h-full object-cover filter contrast-105"
                       />
@@ -170,7 +170,7 @@ export const InteractiveTripModes: React.FC = () => {
                   {/* Inside Screen (Fullbleed Sunset Highway Photo) */}
                   <div className="relative w-full h-full rounded-[38px] overflow-hidden bg-black flex flex-col justify-between p-4 pt-8">
                     <img 
-                      src="/assets/image6_181_349.jpeg" 
+                      src="./assets/image6_181_349.jpeg" 
                       alt="The road to Memphis" 
                       className="absolute inset-0 w-full h-full object-cover filter brightness-90"
                     />
@@ -239,7 +239,7 @@ export const InteractiveTripModes: React.FC = () => {
 
                     <div className="mt-3 w-full aspect-[4/3] rounded-lg overflow-hidden bg-black/5">
                       <img 
-                        src="/assets/image0_181_349.jpeg" 
+                        src="./assets/image0_181_349.jpeg" 
                         alt="Ella Sri Lanka" 
                         className="w-full h-full object-cover" 
                       />
@@ -256,16 +256,16 @@ export const InteractiveTripModes: React.FC = () => {
                   <div className="flex-1 bg-white rounded-r-xl p-4 sm:p-6 shadow-inner flex flex-col justify-between">
                     <div className="grid grid-cols-2 gap-2 h-full">
                       <div className="rounded-lg overflow-hidden aspect-square bg-black/5">
-                        <img src="/assets/雪山树木横屏.jpg" alt="Train route" className="w-full h-full object-cover" />
+                        <img src="./assets/雪山树木横屏.jpg" alt="Train route" className="w-full h-full object-cover" />
                       </div>
                       <div className="rounded-lg overflow-hidden aspect-square bg-black/5">
-                        <img src="/assets/草原横屏.jpg" alt="Mountain bridge" className="w-full h-full object-cover" />
+                        <img src="./assets/草原横屏.jpg" alt="Mountain bridge" className="w-full h-full object-cover" />
                       </div>
                       <div className="rounded-lg overflow-hidden aspect-square bg-black/5">
-                        <img src="/assets/藏地竖屏.jpg" alt="Tuk tuk" className="w-full h-full object-cover" />
+                        <img src="./assets/藏地竖屏.jpg" alt="Tuk tuk" className="w-full h-full object-cover" />
                       </div>
                       <div className="rounded-lg overflow-hidden aspect-square bg-black/5">
-                        <img src="/assets/image5_181_349.jpeg" alt="Smiling girl" className="w-full h-full object-cover" />
+                        <img src="./assets/image5_181_349.jpeg" alt="Smiling girl" className="w-full h-full object-cover" />
                       </div>
                     </div>
                     <div className="text-right text-[9px] font-mono text-gray-400 mt-2">

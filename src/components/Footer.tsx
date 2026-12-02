@@ -1,105 +1,48 @@
-import React from 'react';
-import { Compass, Download, ShieldCheck, Heart } from 'lucide-react';
+import { Compass, Map, Plus } from 'lucide-react';
+import './Details.css';
 
-export const Footer: React.FC = () => {
+type FooterProps = { onExperience: () => void };
+
+export function Footer({ onExperience }: FooterProps) {
   return (
-    <footer id="download" className="relative bg-[#091116] text-white overflow-hidden">
-      {/* 1. Mountain & Ancient Town Dusk Background */}
-      <div className="absolute inset-0 z-0">
-        <img 
-          src="/assets/hero-temple.jpg" 
-          alt="Ancient Temple at Dusk" 
-          className="w-full h-full object-cover object-bottom filter brightness-25 contrast-125 saturate-50"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#091116] via-[#091116]/85 to-transparent" />
+    <footer className="footer-section">
+      <div className="footer-cta">
+        <svg className="footer-route-art" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-40 300C150 140 260 420 450 265S670 90 820 155s180 5 440-120" />
+          <circle cx="450" cy="265" r="6" /><circle cx="820" cy="155" r="6" />
+        </svg>
+        <div className="footer-cta-content">
+          <span className="footer-eyebrow">好风景，也值得被好好记住</span>
+          <h2>下一段旅途，<br />从这里开始。</h2>
+          <p>从一条路线出发，让沿途的地方、人物与故事，<br className="footer-desktop-break" />成为属于你的旅行记忆。</p>
+          <div className="footer-actions">
+            <button type="button" className="footer-primary" onClick={onExperience}><Compass size={19} aria-hidden="true" /> 体验屿间</button>
+            <a href="#datong-route" className="footer-secondary"><Map size={19} aria-hidden="true" /> 看看大同路线</a>
+          </div>
+        </div>
       </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto px-4 md:px-8 pt-24 pb-12 text-center">
-        
-        {/* Main Cultural Headline */}
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight max-w-2xl mx-auto">
-          加入万千文化行者，<br />
-          开启你的华夏寻古之旅
-        </h2>
-        <p className="mt-4 text-sm text-white/75 max-w-lg mx-auto">
-          无感离线记录，山河古建自动归档。屿间客户端现已全平台开放体验。
-        </p>
-
-        {/* Center CTA Button */}
-        <div className="mt-8 flex justify-center">
-          <a
-            href="#"
-            className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#FF2A5F] hover:bg-[#E01E50] text-white shadow-glow-coral transition-all duration-200 hover:scale-105 active:scale-95 group font-bold text-sm"
-          >
-            <Compass className="w-4 h-4" />
-            <span>免费安装「屿间」客户端</span>
-          </a>
-        </div>
-
-        {/* 4 Grouped Link Columns in Authentic Chinese */}
-        <div className="mt-20 pt-10 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-8 text-left text-xs">
-          <div>
-            <h4 className="font-mono font-bold tracking-wider text-[#34D399] uppercase mb-4 text-[11px]">
-              产品功能
-            </h4>
-            <ul className="space-y-2.5 text-white/70 font-medium">
-              <li><a href="#datong-route" className="hover:text-white transition-colors">离线古建轨迹</a></li>
-              <li><a href="#datong-route" className="hover:text-white transition-colors">石窟造像时空便签</a></li>
-              <li><a href="#cultural-track" className="hover:text-white transition-colors">四重影视纪实</a></li>
-              <li><a href="#multi-devices" className="hover:text-white transition-colors">精装旅书印制</a></li>
-            </ul>
+      <div className="footer-base">
+        <div className="footer-main">
+          <div className="footer-brand-block">
+            <a href="#top" className="footer-brand" aria-label="屿间，返回页面顶部"><img src="./assets/sail.svg" alt="" /><span>屿间</span></a>
+            <p>在路上，遇见生活。</p>
           </div>
-
-          <div>
-            <h4 className="font-mono font-bold tracking-wider text-[#34D399] uppercase mb-4 text-[11px]">
-              探索线路
-            </h4>
-            <ul className="space-y-2.5 text-white/70 font-medium">
-              <li><a href="#" className="hover:text-white transition-colors">晋北古建三日慢行</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">五台山唐宋寺观巡礼</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">晋东南宋金古木构</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">河西走廊丝路石窟</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-mono font-bold tracking-wider text-[#34D399] uppercase mb-4 text-[11px]">
-              学术与设计
-            </h4>
-            <ul className="space-y-2.5 text-white/70 font-medium">
-              <li><a href="#" className="hover:text-white transition-colors">毕业设计手记</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">中国传统建筑测绘数字化</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">多源传感器轨迹融合算法</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">东方色彩体系与交互规范</a></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="font-mono font-bold tracking-wider text-[#34D399] uppercase mb-4 text-[11px]">
-              帮助与支持
-            </h4>
-            <ul className="space-y-2.5 text-white/70 font-medium">
-              <li><a href="#" className="hover:text-white transition-colors">使用指引与常见问题</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">联系设计团队</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">学术指导委员会</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">隐私保护与开源协议</a></li>
-            </ul>
+          <nav className="footer-nav" aria-label="页脚导航">
+            <h3>发现屿间</h3>
+            <a href="#datong-route">规划一段旅程</a>
+            <a href="#cultural-track">记录沿途故事</a>
+            <a href="#travel-book">收藏旅行记忆</a>
+            <a href="#details">了解贴心细节</a>
+          </nav>
+          <div className="footer-help">
+            <h3>你可能想知道</h3>
+            <details><summary>这个页面可以体验什么？<Plus size={17} aria-hidden="true" /></summary><p>向下滚动，体验路线规划、旅途影像与旅行画册的交互展示；也可以通过导航直接前往各个章节。</p></details>
+            <details><summary>现在可以安装应用吗？<Plus size={17} aria-hidden="true" /></summary><p>应用仍在设计与完善中。你可以先点击“体验屿间”查看当前展示内容，正式安装入口尚未开放。</p></details>
+            <details><summary>这里的路线可以直接导航吗？<Plus size={17} aria-hidden="true" /></summary><p>页面中的大同路线用于展示行程规划的方式。实际出行前，请再确认景点开放信息和交通安排。</p></details>
           </div>
         </div>
-
-        {/* Bottom Metadata Bar */}
-        <div className="mt-12 pt-8 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-white/40 gap-4">
-          <div>
-            © 2026 屿间 Yujian · 毕业设计课题成果项目 · 晋ICP备20261122号
-          </div>
-
-          <div className="flex items-center gap-2 text-white/50">
-            <ShieldCheck className="w-4 h-4 text-[#34D399]" />
-            <span>纯净无广告 · 传统文化数字化传承</span>
-          </div>
-        </div>
-
+        <div className="footer-bottom"><p>© 2026 屿间 · 旅行社区毕业设计</p><a href="#top">回到顶部</a></div>
       </div>
     </footer>
   );
-};
+}
