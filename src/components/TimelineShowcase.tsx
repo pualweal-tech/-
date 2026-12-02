@@ -20,7 +20,7 @@ const STORY_STEPS: StoryStep[] = [
     location: '甘孜藏族自治州 · 塔公草原',
     title: '雅拉雪山下的暮色风马旗',
     desc: '日光倾泻在金顶寺庙与木雅大寺的白塔群上，微风拂过草原，牛羊慢行。',
-    image: './assets/草原山脉竖屏.jpg',
+    image: '/assets/草原山脉竖屏.jpg',
     weather: '18°C 晴空',
     elevation: '3,750m'
   },
@@ -30,7 +30,7 @@ const STORY_STEPS: StoryStep[] = [
     location: '理塘县 · 长青春科尔寺',
     title: '高城之巅的落日钟声',
     desc: '从山顶俯瞰理塘全景，落日将整座谷地染上琥珀色。',
-    image: './assets/藏地竖屏.jpg',
+    image: '/assets/藏地竖屏.jpg',
     weather: '12°C 阵风',
     elevation: '4,014m'
   },
@@ -40,7 +40,7 @@ const STORY_STEPS: StoryStep[] = [
     location: '稻城县 · 洛绒牛场',
     title: '三怙主神山晨雾破晓',
     desc: '晨雾在夏诺多吉与央迈勇的刃脊间流转，溪流清澈见底，宛若仙境。',
-    image: './assets/image6_181_349.jpeg',
+    image: '/assets/image6_181_349.jpeg',
     weather: '8°C 微凉',
     elevation: '4,180m'
   }

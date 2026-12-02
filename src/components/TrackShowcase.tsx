@@ -30,7 +30,7 @@ export const TrackShowcase: React.FC = () => {
                 {/* Background Map View using User's Extracted Map Asset (image2) */}
                 <div className="absolute inset-0 z-0">
                   <img 
-                    src="./assets/image2_181_349.png" 
+                    src="/assets/image2_181_349.png" 
                     alt="Travel Map Interface" 
                     className="w-full h-full object-cover filter contrast-105"
                   />

@@ -15,7 +15,7 @@ export const CulturalScrollChoreography: React.FC = () => {
       title: "华严晨钟 · 辽金木构的呼吸",
       subtitle: "大同古城 · 上华严寺大雄宝殿",
       desc: "单檐歇山顶之冠，鸱吻高逾三米。清晨鸽群掠过琉璃重檐，阳光斜切进藻井，殿内辽代彩塑静默伫立千载。",
-      image: "./assets/04c7fad501674580f9f550c41b74edd1.jpg",
+      image: "/assets/04c7fad501674580f9f550c41b74edd1.jpg",
       duration: "02:45",
       elevation: "1,040m"
     },
@@ -24,7 +24,7 @@ export const CulturalScrollChoreography: React.FC = () => {
       title: "云冈微笑 · 佛光破晓的千佛造像",
       subtitle: "云冈区 · 昙曜五窟第廿窟",
       desc: "露天大佛面庞圆润，鼻梁高挺，隐蕴胡风汉韵。夕阳金光拂照在斧凿斑驳的砂岩壁面，一眼越过一千五百年时光。",
-      image: "./assets/33c949a8d9d45a62b67c26044f40447f.jpg",
+      image: "/assets/33c949a8d9d45a62b67c26044f40447f.jpg",
       duration: "03:12",
       elevation: "1,120m"
     },
@@ -33,7 +33,7 @@ export const CulturalScrollChoreography: React.FC = () => {
       title: "飞阁凌空 · 恒山绝壁的悬空奇迹",
       subtitle: "浑源县 · 金龙峡翠屏峰悬崖",
       desc: "危楼高百尺，手可摘星辰。三十余根立木飞梁借岩石暗托，三教合一殿宇悬于万仞峭壁之上，风吹悬铎声如天籁。",
-      image: "./assets/1c826d87ebf480447dbb8ecb8a47c7bb.jpg",
+      image: "/assets/1c826d87ebf480447dbb8ecb8a47c7bb.jpg",
       duration: "04:05",
       elevation: "1,260m"
     },
@@ -42,7 +42,7 @@ export const CulturalScrollChoreography: React.FC = () => {
       title: "古城长烟 · 暮色里坊的人间烟火",
       subtitle: "大同古城 · 善化寺与鼓楼街巷",
       desc: "转经僧人的背影渐隐于青砖巷弄，茶汤沸腾的白汽升起，古都重现千百年前九边重镇的温厚余韵。",
-      image: "./assets/5e9f31e69989056d7d2f5ef388f6fa9c.jpg",
+      image: "/assets/5e9f31e69989056d7d2f5ef388f6fa9c.jpg",
       duration: "01:58",
       elevation: "1,045m"
     }
@@ -88,7 +88,7 @@ export const CulturalScrollChoreography: React.FC = () => {
                   {/* Top Map Segment */}
                   <div className="h-44 w-full rounded-2xl overflow-hidden relative shadow-inner">
                     <img 
-                      src="./assets/datong-map.jpg" 
+                      src="/assets/datong-map.jpg" 
                       alt="Datong route" 
                       className="w-full h-full object-cover filter brightness-95 contrast-105"
                     />
@@ -127,7 +127,7 @@ export const CulturalScrollChoreography: React.FC = () => {
                   className="absolute -top-8 -left-8 sm:-left-12 z-40 w-44 rounded-2xl bg-white p-2.5 shadow-2xl border border-black/10 select-none cursor-pointer hover:rotate-0 hover:scale-105 transition-transform"
                 >
                   <div className="aspect-[4/3] rounded-xl overflow-hidden bg-black/5 mb-2">
-                    <img src="./assets/0adb3ed794717f2ecd8f0e73e4ca133b.jpg" alt="华严寺彩塑" className="w-full h-full object-cover" />
+                    <img src="/assets/0adb3ed794717f2ecd8f0e73e4ca133b.jpg" alt="华严寺彩塑" className="w-full h-full object-cover" />
                   </div>
                   <div className="flex items-center justify-between text-[9px] font-bold text-[#0D1B2A]">
                     <span>华严寺 · 合掌露齿菩萨</span>
@@ -142,7 +142,7 @@ export const CulturalScrollChoreography: React.FC = () => {
                   className="absolute bottom-16 -right-6 sm:-right-10 z-40 w-48 rounded-2xl bg-[#0D1B2A] text-white p-3 shadow-2xl border border-white/20 select-none cursor-pointer hover:rotate-0 hover:scale-105 transition-transform"
                 >
                   <div className="aspect-[16/10] rounded-xl overflow-hidden bg-white/10 mb-2">
-                    <img src="./assets/1c826d87ebf480447dbb8ecb8a47c7bb.jpg" alt="悬空寺飞梁" className="w-full h-full object-cover" />
+                    <img src="/assets/1c826d87ebf480447dbb8ecb8a47c7bb.jpg" alt="悬空寺飞梁" className="w-full h-full object-cover" />
                   </div>
                   <div className="text-[10px] font-bold text-white">浑源 · 悬空寺金龙峡栈道</div>
                   <div className="text-[9px] text-white/60 font-mono mt-0.5">海拔 1,260m · 步道 2.4km</div>

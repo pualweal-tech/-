@@ -1,77 +1,164 @@
-import { useEffect, useRef, useState } from 'react';
-import { BatteryCharging, Compass, Globe, Hand, LockKeyhole, ShieldCheck, Users, WifiOff, Zap } from 'lucide-react';
-import './Details.css';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Globe, Battery, ShieldCheck, Hand, Sparkles, Compass } from 'lucide-react';
 
-type Privacy = 'public' | 'friends' | 'private';
-const privacyOptions = [
-  { value: 'public' as const, label: '公开', icon: Globe, title: '把沿途的发现，分享给更多人。', description: '所有人都能看见这段旅程，认识与你有同样兴趣的旅行者。' },
-  { value: 'friends' as const, label: '仅好友', icon: Users, title: '让熟悉的人，陪你一起在路上。', description: '只有你的好友能看见这段旅程，让关心的人知道你的近况。' },
-  { value: 'private' as const, label: '仅自己', icon: LockKeyhole, title: '留一段只属于自己的旅行。', description: '这段旅程只对你可见。什么时候分享、分享给谁，都由你决定。' },
-];
-const selections = [
-  { image: './assets/04c7fad501674580f9f550c41b74edd1.jpg', alt: '岩壁上层叠的石窟与造像', tag: '石窟寻迹', title: '在石壁之间，读一段时间', text: '抬头看一眼造像，也记下此刻照进来的光。' },
-  { image: './assets/84e084592a54d881434fe6b0d54ecc81.jpg', alt: '古城街巷尽头的楼阁', tag: '街巷漫游', title: '往老街里，再走一会儿', text: '不急着奔向下一站，街角也有值得停留的日常。' },
-  { image: './assets/de83d06987cf6438c5facd6262292d23.jpg', alt: '应县木塔的层层飞檐', tag: '古建慢看', title: '把目光，留给一座木塔', text: '看飞檐与木构，也看一个地方延续至今的生活。' },
-];
+export const BentoGrid: React.FC = () => {
+  const [privacyPublic, setPrivacyPublic] = useState(true);
 
-export function BentoGrid() {
-  const [privacy, setPrivacy] = useState<Privacy>('private');
-  const [charging, setCharging] = useState(false);
-  const batteryRef = useRef<HTMLElement>(null);
-  const selected = privacyOptions.find(option => option.value === privacy)!;
-  const SelectedIcon = selected.icon;
-  useEffect(() => {
-    const node = batteryRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') { setCharging(true); return; }
-    const observer = new IntersectionObserver(([entry]) => setCharging(entry.isIntersecting), { threshold: 0.35 });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
   return (
-    <section id="details" className="details-section" aria-labelledby="details-title">
-      <div className="details-container">
-        <header className="details-heading">
-          <p className="details-eyebrow">安心出发，尽兴而归</p>
-          <h2 id="details-title">旅途里的小事，<br className="details-mobile-break" />也被认真照顾</h2>
-          <p>把复杂留在身后，把注意力留给眼前的风景。</p>
-        </header>
-        <div className="details-grid">
-          <article className="details-card details-privacy" aria-labelledby="privacy-title">
-            <div className="details-privacy-intro">
-              <span className="details-card-label"><ShieldCheck size={18} aria-hidden="true" /> 分享由你决定</span>
-              <h3 id="privacy-title">旅程的可见范围，<br />你说了算。</h3>
-              <p>一段路线、一张照片、一则心情，<br />可以分享，也可以好好收藏。</p>
-            </div>
-            <div className="details-privacy-controls">
-              <div className="details-privacy-options" role="group" aria-label="选择旅程可见范围">
-                {privacyOptions.map(option => {
-                  const Icon = option.icon;
-                  return <button key={option.value} type="button" aria-pressed={privacy === option.value} onClick={() => setPrivacy(option.value)}><Icon size={17} aria-hidden="true" /><span>{option.label}</span></button>;
-                })}
-              </div>
-              <div className="details-privacy-feedback" role="status" aria-live="polite" aria-atomic="true">
-                <SelectedIcon size={21} aria-hidden="true" /><div><strong>{selected.title}</strong><p>{selected.description}</p></div>
-              </div>
-              <span className="details-preview-note">可见范围互动预览</span>
-            </div>
-          </article>
-          <article className="details-card details-offline">
-            <img src="./assets/d15c1154e6281c8cfd0d8c5f377b2079.jpg" alt="建于崖壁之间的悬空寺" loading="lazy" />
-            <div className="details-offline-shade" />
-            <div className="details-card-content"><span className="details-card-label"><WifiOff size={18} aria-hidden="true" /> 走远一点，也安心</span><h3>暂时离线，<br />仍然在路上。</h3><p>提前收好路线和地点，<br />山间的信号不必打乱旅行的节奏。</p></div>
-          </article>
-          <article ref={batteryRef} className={`details-card details-energy${charging ? ' details-is-charging' : ''}`}>
-            <span className="details-card-label"><BatteryCharging size={19} aria-hidden="true" /> 轻装出行</span><h3>少一点电量焦虑，<br />多一点自在。</h3><p>让旅行记录安静地陪伴，<br />为一路上的精彩留出余量。</p>
-            <div className="details-battery" aria-hidden="true"><div className="details-battery-fill" /><Zap size={38} strokeWidth={1.8} /></div>
-          </article>
-          <article className="details-card details-traveler"><Compass size={31} strokeWidth={1.6} aria-hidden="true" /><div><h3>因为热爱旅行，<br />所以在意每一次出发。</h3><p>走过古城、山野和街巷，也把真实的旅行感受，放进每一个细节。</p></div></article>
-          <article className="details-card details-adfree"><div><span className="details-card-label">好好旅行，就好</span><h3>少一点打扰，<br />多一点沉浸。</h3><p>不把广告放进风景，让页面回到路线、照片和故事本身。</p></div><Hand size={50} strokeWidth={1.5} aria-hidden="true" /></article>
+    <section className="py-24 bg-[#FCFAF6] relative overflow-hidden">
+      <div className="max-w-6xl mx-auto px-4 md:px-8">
+        
+        {/* Section Headline */}
+        <div className="text-center mb-14">
+          <span className="text-xs font-mono font-bold tracking-widest text-[#FF2A5F] uppercase block mb-2">
+            CORE CAPABILITIES · 核心硬核特性
+          </span>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-[#0D1B2A] tracking-tight">
+            每一处巧思，皆为沉浸探索而生
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#0D1B2A]/60">
+            专为野外古建寻访与复杂环境打造的智能软硬件协同体系。
+          </p>
         </div>
-        <div className="details-editorial" aria-labelledby="editorial-title">
-          <header className="details-editorial-heading"><div><p className="details-eyebrow">下一次，不妨慢一点</p><h2 id="editorial-title">在地方，遇见生活。</h2></div><p>古迹之外，还有巷口的风，<br />和那些平常却鲜活的瞬间。</p></header>
-          <div className="details-stories">{selections.map(story => <article className="details-story" key={story.title}><div className="details-story-image"><img src={story.image} alt={story.alt} loading="lazy" /></div><span>{story.tag}</span><h3>{story.title}</h3><p>{story.text}</p></article>)}</div>
+
+        {/* Bento Grid Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          
+          {/* Card 1: Full-width Dark Navy Banner */}
+          <div className="md:col-span-12 rounded-[28px] bg-[#0A1926] p-8 md:p-10 text-white flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden shadow-card-elevated">
+            <div>
+              <div className="flex items-center gap-2 text-xs font-bold text-[#34D399] mb-2">
+                <ShieldCheck className="w-4 h-4" />
+                <span>端侧全私密加密体系</span>
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                完全自主的隐私控制
+              </h3>
+              <p className="mt-2 text-sm text-white/70">
+                每一处探访的私密古刹坐标与行迹，完全由你决定向谁公开。
+              </p>
+            </div>
+
+            {/* Privacy Toggle & Avatar Cluster */}
+            <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md px-5 py-2.5 rounded-full border border-white/15">
+              <button 
+                onClick={() => setPrivacyPublic(!privacyPublic)}
+                className="flex items-center gap-2 text-xs font-bold text-white hover:text-[#38BDF8] transition-colors"
+              >
+                <Globe className="w-4 h-4 text-[#38BDF8]" />
+                <span>{privacyPublic ? '所有人可见 (公开共享)' : '仅密友可见 (私密同航)'}</span>
+              </button>
+
+              {/* Avatar Cluster */}
+              <div className="flex -space-x-2 overflow-hidden">
+                <img className="inline-block h-7 w-7 rounded-full ring-2 ring-[#0A1926]" src="/assets/image1_181_349.png" alt="User 1" />
+                <img className="inline-block h-7 w-7 rounded-full ring-2 ring-[#0A1926]" src="/assets/image7_181_349.png" alt="User 2" />
+                <img className="inline-block h-7 w-7 rounded-full ring-2 ring-[#0A1926]" src="/assets/image8_181_349.png" alt="User 3" />
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Academic & Cultural Recognition */}
+          <div className="md:col-span-4 rounded-[28px] bg-white p-8 flex flex-col justify-between border border-black/5 shadow-soft-float">
+            <span className="text-[11px] font-mono font-bold tracking-widest text-[#0D1B2A]/50 uppercase">
+              ACADEMIC CITATIONS · 学术指导与合作
+            </span>
+            <div className="space-y-3.5 my-5">
+              <div className="text-lg font-bold text-[#0D1B2A] flex items-center gap-2">
+                <Compass className="w-5 h-5 text-[#FF2A5F]" />
+                <span>中国文化遗产数字化研究所</span>
+              </div>
+              <div className="text-sm font-medium text-[#0D1B2A]/70">
+                云冈石窟三维激光点云扫描档案协同
+              </div>
+              <div className="text-sm font-medium text-[#0D1B2A]/70">
+                晋北古建筑测绘地理坐标数据库
+              </div>
+            </div>
+            <span className="text-[10px] text-gray-400">高校毕业设计优秀立项推荐</span>
+          </div>
+
+          {/* Card 3: Works offline */}
+          <div className="md:col-span-4 rounded-[28px] relative overflow-hidden p-8 flex flex-col justify-end text-white shadow-soft-float min-h-[300px]">
+            <img 
+              src="/assets/1c826d87ebf480447dbb8ecb8a47c7bb.jpg" 
+              alt="悬空寺绝壁" 
+              className="absolute inset-0 w-full h-full object-cover filter brightness-70 contrast-115" 
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+
+            <div className="relative z-10">
+              <h3 className="text-2xl font-black text-white tracking-tight">
+                离线断网自运行
+              </h3>
+              <p className="mt-2 text-xs text-white/80 leading-relaxed">
+                深山峡谷与偏僻古寺无网络信号？<br />
+                屿间本地高精缓存，连网后无缝平滑对齐。
+              </p>
+            </div>
+          </div>
+
+          {/* Card 4: Battery-efficient */}
+          <div className="md:col-span-4 rounded-[28px] bg-[#16382B] p-8 text-white flex flex-col justify-between shadow-soft-float">
+            <div>
+              <h3 className="text-2xl font-black text-white tracking-tight leading-tight">
+                低功耗运动学唤醒
+              </h3>
+              <p className="mt-2 text-xs text-white/75 leading-relaxed">
+                全天静默记录电耗低于 3.5%，<br />
+                无需携带沉重充电宝。
+              </p>
+            </div>
+
+            <div className="mt-6 flex justify-center">
+              <div className="w-24 h-36 rounded-3xl border-4 border-white/20 p-2 flex flex-col justify-end relative shadow-inner">
+                <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-8 h-2 bg-white/40 rounded-t-sm" />
+                <div className="w-full h-28 rounded-2xl bg-gradient-to-t from-[#22C55E] to-[#4ADE80] flex items-center justify-center shadow-lg">
+                  <span className="text-[10px] font-mono font-extrabold text-[#0D1B2A] transform -rotate-90 whitespace-nowrap">
+                    续航超 96%
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Card 5: Geographic Heritage */}
+          <div className="md:col-span-6 rounded-[28px] bg-[#0A1E38] p-8 text-white relative overflow-hidden shadow-soft-float min-h-[170px] flex flex-col justify-center">
+            <img 
+              src="/assets/datong-map.jpg" 
+              alt="Map Outline" 
+              className="absolute inset-0 w-full h-full object-cover opacity-20 filter invert" 
+            />
+            <div className="relative z-10">
+              <h3 className="text-2xl font-black text-white tracking-tight">
+                为文化行者而生，<br />由寻古探险者雕琢
+              </h3>
+              <p className="mt-2 text-xs text-white/70">
+                融合历史文献与现代高程传感器的数字行囊。
+              </p>
+            </div>
+          </div>
+
+          {/* Card 6: Pure Ad-Free Experience */}
+          <div className="md:col-span-6 rounded-[28px] bg-[#FF2A5F] p-8 text-white relative overflow-hidden shadow-glow-coral min-h-[170px] flex items-center justify-between">
+            <div>
+              <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                永久纯粹，<br />零商业广告
+              </h3>
+              <p className="mt-2 text-xs text-white/90">
+                不设开屏等待，还古迹探索以最清净的本真。
+              </p>
+            </div>
+
+            <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white">
+              <Hand className="w-7 h-7 transform rotate-12" />
+            </div>
+          </div>
+
         </div>
+
       </div>
     </section>
   );
-}
+};

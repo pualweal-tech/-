@@ -11,7 +11,7 @@ export const Hero: React.FC = () => {
           initial={{ scale: 1.08, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
-          src="./assets/hero-temple.jpg" 
+          src="/assets/hero-temple.jpg" 
           alt="大同古城晨雾古寺" 
           className="w-full h-full object-cover object-center filter brightness-90 contrast-105"
         />
@@ -102,7 +102,7 @@ export const Hero: React.FC = () => {
           <div className="relative w-full h-full rounded-[38px] overflow-hidden bg-[#1D262F] flex flex-col justify-between">
             {/* Satellite Map Background */}
             <img 
-              src="./assets/datong-map.jpg" 
+              src="/assets/datong-map.jpg" 
               alt="大同至浑源卫星地图" 
               className="absolute inset-0 w-full h-full object-cover filter brightness-95 contrast-110"
             />

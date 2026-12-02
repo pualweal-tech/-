@@ -70,21 +70,21 @@ export const DesktopShowcase: React.FC = () => {
             {/* Background image based on layer */}
             {activeLayer === '3d' && (
               <img 
-                src="./assets/草原横屏.jpg" 
+                src="/assets/草原横屏.jpg" 
                 alt="3D Terrain Map" 
                 className="absolute inset-0 w-full h-full object-cover filter brightness-80 contrast-110"
               />
             )}
             {activeLayer === 'elevation' && (
               <img 
-                src="./assets/雪山树木横屏.jpg" 
+                src="/assets/雪山树木横屏.jpg" 
                 alt="Elevation Landscape" 
                 className="absolute inset-0 w-full h-full object-cover filter brightness-70 contrast-125"
               />
             )}
             {activeLayer === 'satellite' && (
               <img 
-                src="./assets/image2_181_349.png" 
+                src="/assets/image2_181_349.png" 
                 alt="Satellite Map" 
                 className="absolute inset-0 w-full h-full object-cover filter brightness-85"
               />
