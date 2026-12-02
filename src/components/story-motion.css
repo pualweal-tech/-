@@ -11,16 +11,9 @@
   transition: opacity 240ms ease-out;
 }
 .scroll-story [data-scene="night"]::before { opacity: 1; }
-.story-stage .hero-background {
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 250ms ease-out, visibility 0s;
-}
-.story-stage:not([data-scene="hero"]) .hero-background {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 240ms 65ms ease-out, visibility 0s 305ms;
-}
+/* Keep only the approaching hero surface promoted during its scroll-driven fade. */
+.story-stage[data-scene="hero"] .hero-background { will-change: opacity; }
+.story-stage[data-scene="night"] .hero-background { visibility: hidden; }
 .story-stage .hero-content {
   transition: opacity 140ms ease-out, translate 170ms ease-out, visibility 0s;
 }
@@ -60,16 +53,9 @@
   to { transform: translate(var(--note-x), var(--note-y)) rotate(var(--note-angle)); }
 }
 
-/* Start the night crossover only after the three notes have cleared the path.
-   A whole wheel detent cannot strand the phone over a paragraph. */
-.story-phone-carrier {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: 4;
-  transform: translateX(0);
-  transition: transform 490ms cubic-bezier(.33,0,.16,1);
-}
-[data-scene="night"] .story-phone-carrier { transform: translateX(var(--night-offset)); }
+/* The scroll position owns both axes, including the crossover to the right. */
+.story-phone-carrier { position: absolute; left: 50%; top: 50%; z-index: 4; }
 .story-phone-carrier .story-phone-position { position: relative; left: 0; top: 0; width: 100%; height: 100%; }
-.story-films .story-copy-enter { animation-delay: 150ms; }
+.story-planning[aria-hidden="true"] { visibility: hidden; }
+.story-planning .story-copy-enter { animation: none; }
+[data-scene="plan"] .story-planning .story-copy-enter { animation: story-copy-in 190ms ease-out both; }

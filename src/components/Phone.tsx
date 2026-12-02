@@ -1,7 +1,7 @@
 import { memo, useEffect, useId, useRef, useState } from 'react';
 import { animate, motion, MotionValue, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion';
 import { BatteryFull, Signal, Wifi, Play, Pause, MapPin, ChevronRight, ChevronUp, Heart, Image as ImageIcon } from 'lucide-react';
-import { chapters, pictures } from '../data';
+import { chapters, pictures, filmImages, filmSizes, previewImage } from '../data';
 import { FILM_STARTS } from '../storyTimeline';
 import './phone-motion.css';
 
@@ -35,14 +35,15 @@ export const RouteMap = memo(function RouteMap() {
 });
 
 const TripScreen = memo(function TripScreen({ expanded }: { expanded: boolean }) {
-  const [open, setOpen] = useState(expanded);
+  const [override, setOverride] = useState<{ phase: boolean; open: boolean } | null>(null);
+  const open = override?.phase === expanded ? override.open : expanded;
   const sheetId = useId();
-  useEffect(() => setOpen(expanded), [expanded]);
+  useEffect(() => setOverride(null), [expanded]);
   return <div className="phone-map-layer phone-current-screen" data-phone-screen="map">
     <div className="phone-map-title"><span>我的旅行计划</span><h3>晋北慢游</h3><p>大同 · 云冈区 · 浑源县</p></div>
     <RouteMap />
     <div className={'trip-sheet phone-trip-sheet' + (open ? ' is-open' : '')}>
-      <button type="button" className="phone-sheet-toggle" aria-expanded={open} aria-controls={sheetId} onClick={() => setOpen(value => !value)}>
+      <button type="button" className="phone-sheet-toggle" aria-expanded={open} aria-controls={sheetId} onClick={() => setOverride({ phase: expanded, open: !open })}>
         <span className="phone-sheet-grip" aria-hidden="true" />
         <span>{open ? '三天两晚 · 收起行程' : '查看三天两晚的行程'}</span>
         <ChevronUp size={14} aria-hidden="true" />
@@ -55,7 +56,7 @@ const TripScreen = memo(function TripScreen({ expanded }: { expanded: boolean })
           { name: '云冈区', time: '第二天 · 石窟寻访', img: pictures.buddha },
           { name: '浑源县', time: '第三天 · 悬空寺', img: pictures.temple },
         ].map(stop => <div className="trip-stop" key={stop.name}>
-          <img src={stop.img} alt="" decoding="async" />
+          <img src={stop.img === pictures.hero ? './assets/hero-desktop.webp' : previewImage(stop.img)} alt="" decoding="async" />
           <div><b>{stop.name}</b><small>{stop.time}</small></div>
           <ChevronRight size={13} aria-hidden="true" />
         </div>)}
@@ -67,11 +68,11 @@ const TripScreen = memo(function TripScreen({ expanded }: { expanded: boolean })
 const NotesScreen = memo(function NotesScreen() {
   return <div className="phone-notes-layer phone-current-screen phone-screen-enter" data-phone-screen="notes">
     <div className="notes-title"><span>我的旅行手记</span><h3>行走晋北</h3><p>三天两晚，慢慢走，慢慢记。</p></div>
-    <img className="notes-cover" src={pictures.street} alt="古城街巷" decoding="async" />
+    <img className="notes-cover" src={previewImage(pictures.street)} alt="古城街巷" decoding="async" />
     <div className="notes-meta"><span><MapPin size={11} aria-hidden="true" />大同古城</span><span><Heart size={11} aria-hidden="true" />已收藏</span></div>
     <h4>把日常，装进旅途</h4>
     <p className="notes-copy">檐角的光、路过的小巷，<br />还有那些计划之外的惊喜。</p>
-    <div className="notes-images"><img src={pictures.carvings} alt="石窟岩壁造像" decoding="async" /><img src={pictures.temple} alt="悬空寺崖壁" decoding="async" /></div>
+    <div className="notes-images"><img src={previewImage(pictures.carvings)} alt="石窟岩壁造像" decoding="async" /><img src={previewImage(pictures.temple)} alt="悬空寺崖壁" decoding="async" /></div>
     <div className="phone-tabbar" aria-hidden="true"><MapPin /><ImageIcon /><Heart /></div>
   </div>;
 });
@@ -105,42 +106,50 @@ const PhotoFilm = memo(function PhotoFilm({ chapter, progress }: { chapter: numb
   const zoom = useTransform(position, [0, 1], [1, 1.055]);
   const item = chapters[chapter];
 
+  const takeover = useRef<{ fromY: number; distance: number } | null>(null);
+  const anchor = useRef<{ scroll: number; visible: number } | null>(null);
+
+  function stopPlayback() {
+    control.current?.stop();
+    control.current = null;
+    playingRef.current = false;
+    setPlaying(false);
+  }
+
   useMotionValueEvent(progress, 'change', raw => {
-    if (playingRef.current) {
-      control.current?.stop();
-      control.current = null;
-      playingRef.current = false;
-      setPlaying(false);
+    const scroll = chapterPosition(raw, chapter);
+    if (takeover.current) {
+      const input = takeover.current;
+      input.distance += Math.abs(window.scrollY - input.fromY);
+      input.fromY = window.scrollY;
+      if (input.distance < 40) return;
+      stopPlayback();
+      takeover.current = null;
+      anchor.current = { scroll, visible: position.get() };
     }
-    position.set(chapterPosition(raw, chapter));
+    // Meet the visible frame at takeover and the real chapter endpoints in either direction.
+    const a = anchor.current;
+    if (!a) { position.set(scroll); return; }
+    const next = scroll >= a.scroll
+      ? a.visible + (1 - a.visible) * (scroll - a.scroll) / Math.max(0.0001, 1 - a.scroll)
+      : a.visible * scroll / Math.max(0.0001, a.scroll);
+    position.set(clamp01(next));
   });
 
   useEffect(() => {
-    const stopWhenHidden = () => {
-      if (document.visibilityState === 'hidden' && playingRef.current) {
-        control.current?.stop();
-        control.current = null;
-        playingRef.current = false;
-        setPlaying(false);
-      }
-    };
+    const stopWhenHidden = () => { if (document.hidden) stopPlayback(); };
     document.addEventListener('visibilitychange', stopWhenHidden);
+    window.addEventListener('pagehide', stopPlayback);
     return () => {
       control.current?.stop();
-      control.current = null;
-      playingRef.current = false;
       document.removeEventListener('visibilitychange', stopWhenHidden);
+      window.removeEventListener('pagehide', stopPlayback);
     };
   }, []);
 
   function togglePlayback() {
-    if (playingRef.current) {
-      control.current?.stop();
-      control.current = null;
-      playingRef.current = false;
-      setPlaying(false);
-      return;
-    }
+    takeover.current = { fromY: window.scrollY, distance: 0 };
+    if (playingRef.current) { stopPlayback(); return; }
     if (position.get() >= 0.995) position.set(0);
     playingRef.current = true;
     setPlaying(true);
@@ -157,7 +166,7 @@ const PhotoFilm = memo(function PhotoFilm({ chapter, progress }: { chapter: numb
 
   return <div className="phone-film-layer phone-current-screen phone-screen-enter" data-phone-screen="film" data-film-chapter={chapter + 1}>
     <div className="film-screen">
-      <motion.img src={item.image} alt={item.location} decoding="async" draggable={false} style={{ scale: zoom }} />
+      <motion.img {...filmImages(chapter)} sizes={filmSizes(chapter)} alt={item.location} decoding="async" draggable={false} style={{ scale: zoom }} />
       <div className="film-shade" />
       <div className="film-top"><span>我的旅途短片</span><span>{chapter + 1} / {chapters.length}</span></div>
       <button type="button" className="film-play" aria-label={playing ? '暂停照片短片' : '播放照片短片'} aria-pressed={playing} onClick={togglePlayback}>

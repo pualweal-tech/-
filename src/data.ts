@@ -5,3 +5,22 @@ export const chapters=[
 {title:'街巷里的日常',location:'古城漫步',image:pictures.street,text:'拐进一条没有计划的小巷。屋檐下的光、街角的声音，都是地方生活的注脚。'},
 {title:'山崖上的相遇',location:'浑源 · 悬空寺',image:pictures.temple,text:'在山崖前停下脚步，抬头看木构与岩壁相依。让一段影像，替你记住此刻的仰望。'},
 {title:'旅途中的我们',location:'山野之间',image:pictures.hiker,text:'风景之外，也别忘了记录同行的人。日后重看，最鲜活的往往是这些自在的瞬间。'}];
+
+export const previewImage = (src: string) => src.replace('/assets/', '/assets/album-previews/').replace(/\.jpg$/, '.webp');
+
+const filmWidths = [[720, 1250], [482, 686], [541, 820], [540, 820]];
+export const filmSizes = (index: number) => index === 0 ? 'min(870px, 100vh)' : 'min(490px, 62vh)';
+export function filmImages(index: number) {
+  const small = previewImage(chapters[index].image);
+  const large = small.replace('/album-previews/', '/film-previews/');
+  return { src: small, srcSet: small + ' ' + filmWidths[index][0] + 'w, ' + large + ' ' + filmWidths[index][1] + 'w' };
+}
+
+export function prepareImage(src: string, srcset = '', sizes = '') {
+  const image = new Image();
+  image.decoding = 'async';
+  image.sizes = sizes;
+  image.srcset = srcset;
+  image.src = src;
+  void image.decode().catch(() => {});
+}

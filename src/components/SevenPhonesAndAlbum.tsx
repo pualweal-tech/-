@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefCallback } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
-import { useGlidingProgress, useSectionProgress } from '../useSectionProgress';
+import { useSectionProgress } from '../useSectionProgress';
+import { prepareImage } from '../data';
 import './album.css';
 
 const PLACES = [
@@ -113,8 +114,7 @@ function AnimatedAlbum({ onOpen }: { onOpen: OpenMemory }) {
   const [layout, setLayout] = useState<Layout | null>(null);
   const [beat, setBeat] = useState(0);
   const [inView, setInView] = useState(false);
-  const raw = useSectionProgress(section);
-  const progress = useGlidingProgress(raw);
+  const progress = useSectionProgress(section);
   useLayoutEffect(() => {
     const stage = scene.current!;
     const sample = stage.querySelector<HTMLElement>('.album-photo-measure')!;
@@ -140,8 +140,14 @@ function AnimatedAlbum({ onOpen }: { onOpen: OpenMemory }) {
   }, [progress]);
   useEffect(() => {
     const observer = new IntersectionObserver(entries => setInView(entries[0].isIntersecting));
+    const prepare = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      [...PLACES, ...MEMORIES].forEach(item => prepareImage(previewSource(item.image)));
+      prepare.disconnect();
+    }, { rootMargin: '650px 0px' });
+    prepare.observe(section.current!);
     observer.observe(section.current!);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); prepare.disconnect(); };
   }, []);
   return <section id="multi-devices" ref={section} className="album-section album-animated" data-book={beat > 0} data-floating={inView && beat === 0} aria-labelledby="album-heading">
     <span id="travel-book" className="album-scroll-anchor" aria-hidden="true" />

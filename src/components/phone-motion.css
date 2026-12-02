@@ -10,7 +10,7 @@
 .phone-motion-shell .phone-home{mix-blend-mode:normal;background:#ffffffb8}
 .phone-motion-shell[data-screen=notes] .phone-home{background:#314c4070}
 .phone-motion-shell .phone-map-title{pointer-events:none}
-.phone-motion-shell .phone-trip-sheet{padding:0 12px 20px;transform:translateY(calc(100% - 44px));transition:transform .42s cubic-bezier(.2,.75,.25,1);will-change:transform}
+.phone-motion-shell .phone-trip-sheet{padding:0 12px 20px;transform:translateY(calc(100% - 44px));transition:transform .42s cubic-bezier(.2,.75,.25,1)}
 .phone-motion-shell .phone-trip-sheet.is-open{transform:translateY(0)}
 .phone-sheet-toggle{position:relative;display:flex;width:100%;height:44px;align-items:center;justify-content:center;gap:7px;background:#fff;color:#53685f;font-size:10px;line-height:1.4;padding:11px 0 0;touch-action:manipulation}
 .phone-sheet-grip{position:absolute;top:7px;width:28px;height:4px;left:calc(50% - 14px);border-radius:10px;background:#d2dbd5}
@@ -42,3 +42,5 @@
 .phone-motion-shell .phone-route-map { min-height: 0; background: transparent; }
 .phone-motion-shell .phone-map-layer > .phone-route-map svg { inset: 6px 0; width: 100%; height: calc(100% - 12px); }
 .phone-motion-shell .phone-trip-sheet { position: relative; }
+
+[data-screen="map"] .phone-trip-sheet { will-change: transform; }

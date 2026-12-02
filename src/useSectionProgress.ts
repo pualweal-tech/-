@@ -1,5 +1,5 @@
 import { useLayoutEffect, type RefObject } from 'react';
-import { useMotionValue, type MotionValue } from 'framer-motion';
+import { useMotionValue } from 'framer-motion';
 
 export function useSectionProgress(ref: RefObject<HTMLElement | null>) {
   const progress = useMotionValue(0);
@@ -32,39 +32,4 @@ export function useSectionProgress(ref: RefObject<HTMLElement | null>) {
     };
   }, [progress, ref]);
   return progress;
-}
-
-// Fill the gaps between wheel ticks without delaying native scrolling.
-export function useGlidingProgress(raw: MotionValue<number>) {
-  const position = useMotionValue(raw.get());
-  useLayoutEffect(() => {
-    let frame = 0;
-    let lastTime = 0;
-    position.set(raw.get());
-    const advance = (time: number) => {
-      const elapsed = Math.min(64, Math.max(0, time - lastTime));
-      lastTime = time;
-      const target = raw.get();
-      const gap = target - position.get();
-      if (Math.abs(gap) < 0.000035) {
-        position.set(target);
-        frame = 0;
-        return;
-      }
-      position.set(position.get() + gap * (1 - Math.exp(-elapsed / 52)));
-      frame = requestAnimationFrame(advance);
-    };
-    const unsubscribe = raw.on('change', (target) => {
-      if (Math.abs(target - position.get()) > 0.18 || document.hidden) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        position.set(target);
-      } else if (!frame) {
-        lastTime = performance.now();
-        frame = requestAnimationFrame(advance);
-      }
-    });
-    return () => { unsubscribe(); cancelAnimationFrame(frame); };
-  }, [position, raw]);
-  return position;
 }
