@@ -1,228 +1,331 @@
-import { useEffect, useRef, useState } from 'react';
-import { animate, motion, MotionValue, useMotionValue, useMotionValueEvent, useTransform } from 'framer-motion';
-import { BatteryFull, Signal, Wifi, Play, Pause, MapPin, ChevronRight, Heart, Image as ImageIcon, Sparkles } from 'lucide-react';
-import { chapters, pictures } from '../data';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
+import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
+import { ArrowUpRight, Bookmark, Check, ChevronRight, Heart, House, MapPin, Pause, Play, Sun, Users } from 'lucide-react';
+import { InkTitle } from './Brand';
+import { refImage, travelPhoto } from '../photos';
+import './phone.css';
 
-export function RouteMap() {
-  return (
-    <div className="map-art">
-      <img className="map-underlay" src={pictures.map} alt="大同至浑源卫星地图" />
-      <svg viewBox="0 0 1024 867" role="img" aria-label="大同至云冈区再到浑源县的行程示意路线">
-        <image href={pictures.map} width="1024" height="867" />
-        <path d="M350 185 Q250 214 165 300 Q330 395 572 589 T836 795" fill="none" stroke="#122b34" strokeWidth="18" />
-        <path className="route-dash" d="M350 185 Q250 214 165 300 Q330 395 572 589 T836 795" fill="none" stroke="#ff5279" strokeWidth="10" strokeDasharray="18 15" />
-        {([[350, 185, '大同古城', 380, 159], [165, 300, '云冈区', 190, 354], [836, 795, '浑源县', 628, 797]] as [number, number, string, number, number][]).map(([x, y, t, tx, ty]) => (
-          <g key={t}>
-            <circle cx={x} cy={y} r="19" fill="#ff2a5f" stroke="white" strokeWidth="8" />
-            <text x={tx} y={ty} fill="white" stroke="#233c3a" strokeWidth="9" paintOrder="stroke" fontSize="42" fontWeight="700">{t}</text>
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
-}
+const stops = [
+  { title: '山西大同', short: '大同古城', photo: refImage(4), x: 87.3, y: 157 },
+  { title: '云冈区云冈石窟', short: '云冈石窟', photo: refImage(5), x: 27.3, y: 196 },
+  { title: '浑源县悬空寺', short: '悬空寺', photo: refImage(6), x: 261.7, y: 348.8 },
+];
+const scenes = [
+  { photo: refImage(9), label: '哈尔滨', detail: '2023.12.03', alt: '雪道上的单板滑雪者' },
+  { photo: refImage(13), label: '山间牧场', detail: '山野漫步', alt: '雾中的牧场和群山' },
+  { photo: travelPhoto(47), label: '雪山之下', detail: '高原远眺', alt: '风中的经幡与雪山' },
+  { photo: refImage(11), label: '旅途中的我们', detail: '同行的人', alt: '山间投掷树叶的旅伴' },
+];
 
-function PhotoFilm({ chapter, active }: { chapter: number; active: boolean }) {
-  const [playing, setPlaying] = useState(false);
-  const shown = useMotionValue(0);
-  const barPercent = (chapter + 1) * 25;
-
+// Keep the currently displayed image decoded and prepare only the adjacent states.
+const screenAssets = [
+  [refImage(2), refImage(3)],
+  stops.map(stop => stop.photo),
+  [refImage(7), travelPhoto(16)],
+  [travelPhoto(33), travelPhoto(23), refImage(12)],
+  [refImage(2), refImage(3), refImage(14), ...stops.map(stop => stop.photo)],
+  [refImage(8), refImage(10), refImage(11), refImage(3), travelPhoto(21)],
+  [travelPhoto(41), ...stops.map(stop => stop.photo)],
+  scenes.map(item => item.photo),
+];
+function useAdjacentImages(phase: number) {
   useEffect(() => {
-    setPlaying(false);
-    shown.set(0);
-  }, [chapter]);
-
-  useEffect(() => {
-    if (!playing || !active) return;
-    const controls = animate(shown, 1, {
-      duration: 10,
-      ease: 'linear',
-      onComplete: () => setPlaying(false)
+    const paths = screenAssets.slice(Math.max(0, phase - 1), phase + 2).flat();
+    const images = Array.from(new Set(paths), path => {
+      const image = new Image();
+      image.decoding = 'async';
+      image.src = path;
+      void image.decode().catch(() => {});
+      return image;
     });
-    return () => controls.stop();
-  }, [playing, active, shown]);
+    return () => { images.length = 0; };
+  }, [phase]);
+}
 
-  const c = chapters[chapter] || chapters[0];
+type Scroll = { progress: MotionValue<number> };
+const ribbon = 'M87.3 157 L27.3 196 L261.7 348.8';
 
-  return (
-    <div className="film-screen">
-      <motion.img
-        key={c.image}
-        src={c.image}
-        alt={c.location}
-        initial={{ opacity: 0.4, scale: 1.05 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-      />
-      <div className="film-shade" />
+/** The satellite image and the overlay share the Figma map crop and the same zoom. */
+export const RouteMap = memo(function RouteMap({ tracking = false }: { tracking?: boolean }) {
+  return <div className="yj-atlas">
+    <svg viewBox="0 0 315.475 474" preserveAspectRatio="none" role="img" aria-label="山西大同、云冈石窟、浑源悬空寺旅行路线示意图">
+      <image href={refImage(2)} width="1065.6" height="637.1" x="-393.46" y="-115.09" preserveAspectRatio="none" />
+      <path className="yj-route" d={ribbon} stroke={tracking ? '#97ffe9' : '#e2494a'} strokeWidth={tracking ? '3.2' : '2.8'}
+        strokeDasharray={tracking ? undefined : '5 4'} strokeLinecap={tracking ? 'round' : 'butt'} fill="none" pathLength={tracking ? 1 : undefined} />
+      {!tracking && <path d="M41 179l-3 10 11 2M244 332l4 9-11 3" fill="none" stroke="#e2494a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}
+      {stops.map(({ title, x, y }, i) => <circle key={title} cx={x} cy={y} r={tracking ? 8 : 7.5} fill={tracking ? '#207561' : '#1e293b'} stroke="white" strokeWidth="2.2" className={tracking ? 'yj-dot yj-delay-' + i : undefined}/>)}
+    </svg>
+    {tracking && stops.map(({ photo, title, x, y }, i) =>
+      <img key={title} alt={title} src={photo} className={'yj-location yj-pop yj-delay-' + i}
+        style={{left: (x / 315.475 * 100) + '%', top: (y / 474 * 100) + '%'}} />)}
+  </div>;
+});
 
-      {/* Top HUD */}
-      <div className="film-top">
-        <span className="flex items-center gap-1">
-          <Sparkles size={11} className="text-[#34D399]" />
-          4K 原声 · 旅途短片
-        </span>
-        <span className="font-mono text-[10px] bg-black/40 px-2 py-0.5 rounded-full">
-          0{chapter + 1} / 04
-        </span>
-      </div>
+function MapTitle() {
+  return <div className="yj-owner">
+    <span><img alt="" src={refImage(3)} />丘比特</span>
+    <strong>山西大同</strong>
+  </div>;
+}
 
-      {/* Center Play Button */}
-      <button
-        className="film-play"
-        tabIndex={active ? 0 : -1}
-        aria-label={playing ? '暂停短片' : '播放短片'}
-        aria-pressed={playing}
-        onClick={() => setPlaying(!playing)}
-      >
-        {playing ? <Pause fill="currentColor" size={24} /> : <Play fill="currentColor" size={24} className="ml-1" />}
+const dateLabel = (offset: number) => {
+  const date = new Date(2027, 0, 29 + offset);
+  return (date.getMonth() + 1) + '月' + date.getDate() + '日';
+};
+
+function Planner({ progress, nights, setNights, phase }: Scroll & {
+  nights: number[]; setNights: (value: number[]) => void; phase: number;
+}) {
+  // Reveal the sheet before the map's lower edge scrolls into view.
+  const zoom = useTransform(progress, [0, .3, .93], [1.07, 1.23, 1]);
+  const sheetY = useTransform(progress, [0, .3, .93], ['100%', '55%', '0%']);
+  const reduce = useReducedMotion();
+  function change(i: number, count: number) {
+    setNights(nights.map((n, key) => key === i ? count : n));
+  }
+  return <div className="yj-plan">
+    <motion.div className="yj-map-window" style={{ scale: zoom }}><RouteMap/></motion.div>
+    <MapTitle/>
+    <motion.div className="yj-sheet" inert={phase === 0} aria-hidden={phase === 0} style={{ y: sheetY }}>
+      <div className="yj-start"><span><House fill="currentColor"/></span>行程开始 · 1月29日 周五</div>
+      {stops.map((stop, i) => {
+        const begin = nights.slice(0, i).reduce((sum,n) => sum+n, 0);
+        const count = nights[i];
+        return <motion.div className="yj-stop" key={stop.title}
+          initial={reduce ? false : { opacity: 0, y: 8, scale: .94 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: reduce ? 0 : .42, delay: reduce ? 0 : i * .09, ease: [.19,.8,.23,1] }}>
+          <img src={stop.photo} alt=""/>
+          <div className="yj-stop-name">
+            <b>{stop.title}<ChevronRight aria-hidden="true"/></b>
+            <small>{count ? dateLabel(begin) + ' - ' + dateLabel(begin+count) : '可添加 1 晚'}</small>
+          </div>
+          {count > 0 ? <div className="yj-counter">
+            <button type="button" disabled={count === 1 && i !== 2} aria-label={stop.short + '减少一晚'} onClick={() => change(i, count-1)}>−</button>
+            <span aria-live="polite">{count} 晚</span>
+            <button type="button" disabled={count >= 9} aria-label={stop.short + '增加一晚'} onClick={() => change(i, count+1)}>＋</button>
+          </div> : <button type="button" className="yj-add" onClick={() => change(i, 1)} aria-label="添加悬空寺住宿">添加</button>}
+        </motion.div>;
+      })}
+    </motion.div>
+  </div>;
+}
+
+function Journal() {
+  return <div className="yj-scene yj-notes">
+    <img src={refImage(7)} className="yj-bleed" alt="经幡下的旅行者"/>
+    <div className="yj-notes-text yj-pop">
+      <span><MapPin/>旅途手记</span>
+      <strong>风吹过经幡</strong>
+      <p>把这一刻的心情，也留在路上。</p>
+    </div>
+  </div>;
+}
+
+function FloatingNotes() {
+  return <>
+    <div className="yj-print yj-pop yj-delay-1">
+      <img src={travelPhoto(16)} alt=""/>
+      <InkTitle>石壁上的时光</InkTitle>
+    </div>
+    <div className="yj-feeling yj-pop yj-delay-2"><Heart fill="currentColor"/>今天很开心</div>
+  </>;
+}
+
+function Inspiration({ saved, toggle }: { saved: boolean; toggle: () => void }) {
+  return <div className="yj-scene yj-discover">
+    <img className="yj-bleed" src={travelPhoto(33)} alt="应县木塔的层层飞檐"/>
+    <div className="yj-place-title yj-pop">
+      <span><MapPin/>山西 · 朔州</span>
+      <strong>应县木塔</strong>
+    </div>
+    <div className="yj-panel yj-pop">
+      <button type="button" className="yj-save" aria-pressed={saved} onClick={toggle}>
+        {saved ? <Check/> : <Bookmark/>}{saved ? '已加入旅行计划' : '加入旅行计划'}
       </button>
-
-      {/* Bottom HUD & Dynamic Progress Bar */}
-      <div className="film-bottom">
-        <span className="film-kind">旅行短片 · 空间音画</span>
-        <h3>{c.title}</h3>
-        <p><MapPin size={12} />{c.location}</p>
-
-        {/* 随分镜推进的动态进度条（25%、50%、75%、100%） */}
-        <div className="film-progress" role="progressbar" aria-label="短片进度" aria-valuemin={0} aria-valuemax={100} aria-valuenow={barPercent}>
-          <motion.i
-            animate={{ width: `${barPercent}%` }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-          />
-        </div>
-        <div className="film-time">
-          <span>00:0{chapter + 1}</span>
-          <span>进度 {barPercent}%</span>
-        </div>
+      <b>沿着晋北，慢慢走</b>
+      <p>从浑源再走一程，抬头看木塔飞檐，细数层层斗拱。</p>
+      <div className="yj-pair">
+        <figure className="yj-pop yj-delay-1"><img alt="云冈石窟" src={travelPhoto(23)}/><figcaption>石窟寻访</figcaption></figure>
+        <figure className="yj-pop yj-delay-2"><img alt="大同古城" src={refImage(12)}/><figcaption>古城漫步</figcaption></figure>
       </div>
     </div>
-  );
+  </div>;
 }
 
-export function Phone({ progress, chapter, phase }: { progress: MotionValue<number>; chapter: number; phase: number }) {
-  // ── 修复三：手机内界面切换以实底滑入覆盖，彻底杜绝两套界面互相透出 ──
-  // 地图层：只在 Phase 0 和 Phase 1 保持活跃
-  const isMapLayer = phase < 2;
-
-  // 便签层：在 Phase 2~4 活跃，从底部 100% 滑入，实底 #FAF7F2 覆盖地图
-  const isNotesLayer = phase >= 2 && phase <= 4;
-  const notesSlideY = useTransform(progress, [0.17, 0.26, 0.49, 0.55], ['100%', '0%', '0%', '100%']);
-
-  // 影像层：在 Phase 5~8 活跃
-  const isFilmLayer = phase >= 5;
-  const filmOpacity = useTransform(progress, [0.52, 0.58], [0, 1]);
-
-  // 行程规划卡片在首屏到行程时弹出（Phase 0 -> 1）
-  const sheetY = useTransform(progress, [0, 0.05, 0.15], [260, 240, 0]);
-
-  return (
-    <div className="phone-shell" data-testid="story-phone">
-      <div className="phone-buttons" />
-      <div className="phone-screen">
-
-        {/* 1. 地图层：实底背景，位于最底层 */}
-        <div
-          className="phone-map-layer"
-          aria-hidden={!isMapLayer}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            opacity: isMapLayer ? 1 : 0,
-            transition: 'opacity 0.15s ease',
-            zIndex: 1,
-            pointerEvents: isMapLayer ? 'auto' : 'none'
-          }}
-        >
-          <div className="phone-map-title">
-            <span>TRIP OVERVIEW · 晋北慢游</span>
-            <h3>大同至浑源</h3>
-            <p>大同 · 云冈区 · 浑源县</p>
-          </div>
-          <RouteMap />
-
-          {/* 手机下方做弹出效果：线路和时间规划单 */}
-          <motion.div className="trip-sheet" style={{ y: sheetY }}>
-            <div className="sheet-handle" />
-            <h4>把想去的地方，连成一条路</h4>
-            <p>三天两晚 · 规划示例</p>
-            {[
-              { name: '大同古城', time: '第一天 · 漫游街巷与华严寺', img: pictures.hero },
-              { name: '云冈区', time: '第二天 · 昙曜五窟佛像寻迹', img: pictures.buddha },
-              { name: '浑源县', time: '第三天 · 恒山悬空奇迹', img: pictures.temple }
-            ].map(s => (
-              <div className="trip-stop" key={s.name}>
-                <img src={s.img} alt="" />
-                <div>
-                  <b>{s.name}</b>
-                  <small>{s.time}</small>
-                </div>
-                <ChevronRight size={13} />
-              </div>
-            ))}
-          </motion.div>
-        </div>
-
-        {/* 2. 便签层：实底背景滑入覆盖，彻底隔绝地图透光 */}
-        <motion.div
-          className="phone-notes-layer"
-          aria-hidden={!isNotesLayer}
-          style={{
-            position: 'absolute',
-            inset: 0,
-            y: notesSlideY,
-            zIndex: 2,
-            background: '#FAF7F2',
-            pointerEvents: isNotesLayer ? 'auto' : 'none'
-          }}
-        >
-          <div className="notes-title">
-            <span>TRAVEL NOTES · 旅行手记</span>
-            <h3>行走晋北</h3>
-            <p>三天两晚，慢慢走，慢慢看。</p>
-          </div>
-          <img className="notes-cover" src={pictures.street} alt="古城街巷" />
-          <div className="notes-meta">
-            <span><MapPin size={11} />大同古城</span>
-            <span><Heart size={11} />已收藏手记</span>
-          </div>
-          <h4>把日常，装进旅途</h4>
-          <p className="notes-copy">檐角的光、路过的小巷，<br />还有那些计划之外的惊喜。</p>
-          <div className="notes-images">
-            <img src={pictures.carvings} alt="石窟岩壁造像" />
-            <img src={pictures.temple} alt="悬空寺崖壁" />
-          </div>
-          <div className="phone-tabbar">
-            <MapPin />
-            <ImageIcon />
-            <Heart />
-          </div>
-        </motion.div>
-
-        {/* 3. 影像层：暗夜视频模式 */}
-        <motion.div
-          className="phone-film-layer"
-          style={{
-            opacity: filmOpacity,
-            pointerEvents: isFilmLayer ? 'auto' : 'none',
-            position: 'absolute',
-            inset: 0,
-            zIndex: 3
-          }}
-          aria-hidden={!isFilmLayer}
-          inert={!isFilmLayer}
-        >
-          <PhotoFilm chapter={chapter} active={isFilmLayer} />
-        </motion.div>
-
-        {/* 状态栏：暗浅自适应 */}
-        <div className={'phone-status ' + (isNotesLayer ? 'is-ink' : '')}>
-          <span>09:41</span>
-          <span><Signal /><Wifi /><BatteryFull /></span>
-        </div>
-        <div className="phone-island" />
-        <div className="phone-home" />
+function Track({ progress }: Scroll) {
+  const scale = useTransform(progress, [3.5, 4, 4.5], [1.08, 1, 1.04]);
+  return <div className="yj-scene yj-track">
+    <motion.div className="yj-map-window" style={{ scale }}><RouteMap tracking/></motion.div>
+    <MapTitle/>
+    <div className="yj-log">
+      <div className="yj-track-line"><span><ArrowUpRight/></span></div>
+      <div className="yj-track-info"><span>09:41 · 大同古城</span><span>17:26 · 浑源</span></div>
+      <div className="yj-log-photos">
+        {[4, 14, 6].map((idx,i) => <figure key={idx} className={'yj-pop yj-delay-'+i}>
+          <img src={refImage(idx)} alt=""/><figcaption>{stops[i].short}</figcaption>
+        </figure>)}
       </div>
     </div>
-  );
+  </div>;
 }
+
+function Share() {
+  return <div className="yj-scene yj-share">
+    <img className="yj-bleed" src={refImage(8)} alt="山崖上的悬空寺"/>
+    <img className="yj-memory yj-pop yj-delay-1" src={refImage(11)} alt="同行的朋友"/>
+    <div className="yj-shared yj-pop">
+      <span><MapPin/>浑源 · 悬空寺</span>
+      <strong>此刻，在山崖间</strong>
+      <div className="yj-companions yj-pop yj-delay-2">
+        <span>{[10, 11, 3].map(index => <img key={index} className="yj-pop" alt="" src={refImage(index)}/>)}</span>
+        <Users/>家人与朋友可见
+      </div>
+    </div>
+  </div>;
+}
+
+function SharedPhoto() {
+  return <figure className="yj-shared-photo yj-pop yj-delay-2" aria-hidden="true">
+    <img alt="" src={travelPhoto(21)}/>
+    <figcaption><InkTitle>和你们一起</InkTitle> <Heart fill="currentColor"/></figcaption>
+  </figure>;
+}
+
+function Counter({ value }: { value: number }) {
+  const el = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    if (reduce || !el.current) return;
+    const span = el.current;
+    span.textContent = '0';
+    const task = animate(0, value, { duration: .82, delay: .14, ease: 'easeOut',
+      onUpdate: n => { span.textContent = String(Math.round(n)); } });
+    return () => task.stop();
+  }, [value, reduce]);
+  return <span ref={el}>{value}</span>;
+}
+
+function Statistics({ nights, saved }: { nights: number[]; saved: boolean }) {
+  const total = nights.reduce((sum,n)=>sum+n,0);
+  return <div className="yj-scene yj-stats">
+    <div className="yj-globe"><img src={travelPhoto(41)} alt="俯瞰地球"/><i/></div>
+    <div className="yj-panel yj-pop">
+      <b>旅途数据</b>
+      <div className="yj-stats-pair">
+        <div className="yj-pop yj-delay-1"><strong><Counter value={total+1}/></strong> 天<small>旅行时间</small></div>
+        <div className="yj-pop yj-delay-2"><strong><Counter value={stops.length + Number(saved)}/></strong> 站<small>计划目的地</small></div>
+      </div>
+      <div className="yj-place-count">住宿安排<span>共 {total} 晚</span></div>
+      {stops.map((stop, i) => <div className="yj-count-row" key={stop.title}>
+        <img src={stop.photo} alt=""/><span>{stop.short}</span>
+        <div><i style={{width: (100 * nights[i] / Math.max(...nights))+'%', animationDelay: (i*.12+.3)+'s'}}/></div>
+        <small>{nights[i]} 晚</small>
+      </div>)}
+    </div>
+  </div>;
+}
+
+const CLIP_SECONDS = 3;
+const RUN_TIME = scenes.length * CLIP_SECONDS;
+
+function FilmPhoto({ index, time }: { index: number; time: MotionValue<number> }) {
+  const start = index * CLIP_SECONDS;
+  const opacity = useTransform(time, [start, start+.4], [0, 1]);
+  const scale = useTransform(time, [start, start+CLIP_SECONDS+.4], [1, 1.08]);
+  const reduce = useReducedMotion();
+  const item = scenes[index];
+  return <motion.img className="yj-bleed" src={item.photo} alt={item.alt}
+    style={{opacity: index ? opacity : 1, scale: reduce ? 1 : scale}}/>;
+}
+
+function PhotoFilm({ progress }: Scroll) {
+  const host = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [scene, setScene] = useState(0);
+  const time = useMotionValue(0);
+  const fill = useTransform(time, [0,RUN_TIME],[0,1]);
+  const item = scenes[scene];
+  useMotionValueEvent(time, 'change', seconds => {
+    const index = Math.min(scenes.length - 1, Math.floor(seconds / CLIP_SECONDS));
+    if (scene !== index) setScene(index);
+  });
+  useMotionValueEvent(progress, 'change', p => {
+    if (p > 7.55 && playing) setPlaying(false);
+  });
+  useEffect(() => {
+    if (!playing || !host.current) return;
+    if (time.get() >= RUN_TIME) time.set(0);
+    const controls = animate(time, RUN_TIME, {
+      duration: RUN_TIME - time.get(), ease: 'linear', onComplete: () => setPlaying(false),
+    });
+    const pause = () => setPlaying(false);
+    const onVisibility = () => { if (document.hidden) pause(); };
+    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); });
+    observer.observe(host.current);
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', pause);
+    return () => {
+      controls.stop();
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', pause);
+    };
+  }, [playing, time]);
+  return <div className="yj-scene yj-film" ref={host}>
+    {scenes.map((entry, index) => <FilmPhoto key={entry.label} index={index} time={time}/>)}
+    <button className="yj-play" type="button" aria-label={playing ? '暂停旅行照片短片' : '播放旅行照片短片'} aria-pressed={playing}
+      onClick={() => setPlaying(value => !value)}>
+      {playing ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}
+    </button>
+    <div className="yj-film-info" key={scene}>
+      <span>{item.detail}</span>
+      <strong>{item.label}</strong>
+      {scene === 0 ? <span><Sun/>-23°C</span> : <span><MapPin/>屿间 · 旅行手记</span>}
+    </div>
+    <div className="yj-progress" role="progressbar" aria-label="旅行短片章节" aria-valuemin={1} aria-valuemax={scenes.length} aria-valuenow={scene+1}>
+      <motion.i style={{scaleX:fill}}/>
+    </div>
+  </div>;
+}
+
+// Keep the outgoing image underneath its replacement for the whole crossfade.
+function Screen({ children }: { children: ReactNode }) {
+  const present = useIsPresent();
+  const duration = useReducedMotion() ? 0 : .24;
+  return <motion.div className="yj-screen-layer" inert={!present}
+      initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration } }}
+      exit={{ opacity: 0, transition: { delay: duration, duration: 0 } }}>
+    {children}
+  </motion.div>;
+}
+
+export const Phone = memo(function Phone({ phase, progress }: Scroll & { phase: number }) {
+  const [nights, setNights] = useState([1,2,0]);
+  const [saved, setSaved] = useState(false);
+  const reduce = useReducedMotion();
+  useAdjacentImages(phase);
+  return <div className="yj-phone" data-testid="story-phone" data-phase={phase}>
+    <div className="yj-phone-screen">
+      <AnimatePresence initial={false}>
+        <Screen key={Math.max(1, Math.min(phase, 7))}>
+          {phase < 2 && <Planner progress={progress} phase={phase} nights={nights} setNights={setNights}/>}
+          {phase === 2 && <Journal/>}
+          {phase === 3 && <Inspiration saved={saved} toggle={()=>setSaved(value=>!value)}/>}
+          {phase === 4 && <Track progress={progress}/>}
+          {phase === 5 && <Share/>}
+          {phase === 6 && <Statistics nights={nights} saved={saved}/>}
+          {phase >= 7 && <PhotoFilm progress={progress}/>}
+          {(phase < 2 || phase === 4) && <div className="yj-status" aria-hidden="true"><span>23:07</span><i/></div>}
+        </Screen>
+      </AnimatePresence>
+      <div className="yj-island" aria-hidden="true"/>
+    </div>
+    <AnimatePresence>
+      {(phase === 2 || phase === 5) && <motion.div key={phase} className="yj-floats" aria-hidden="true"
+          exit={{ opacity: 0, scale: .87, transition: { duration: reduce ? 0 : .18 } }}>
+        {phase === 2 ? <FloatingNotes/> : <SharedPhoto/>}
+      </motion.div>}
+    </AnimatePresence>
+  </div>;
+});

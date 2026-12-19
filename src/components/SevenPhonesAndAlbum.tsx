@@ -1,126 +1,186 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useMotionValueEvent, useTransform, type MotionValue } from 'framer-motion';
-import { useSectionProgress } from '../useSectionProgress';
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { InkTitle } from './Brand';
 import './album.css';
+import { refImage } from '../photos';
 
-const PLACES = [
-  { name: '石窟里的光', place: '石窟 · 岩壁', image: '04c7fad501674580f9f550c41b74edd1.jpg' },
-  { name: '穿过千年', place: '洞窟 · 造像', image: '0adb3ed794717f2ecd8f0e73e4ca133b.jpg' },
-  { name: '与山河对望', place: '石佛 · 远望', image: '7e7df3e93e9a4d40416f15fe6a98ae50.jpg' },
-  { name: '走进日常', place: '大同 · 街巷', image: '84e084592a54d881434fe6b0d54ecc81.jpg' },
-  { name: '悬在云间', place: '浑源 · 悬空寺', image: 'd15c1154e6281c8cfd0d8c5f377b2079.jpg' },
-  { name: '木构的回声', place: '应县 · 木塔', image: 'de83d06987cf6438c5facd6262292d23.jpg' },
-  { name: '抬头的一瞬', place: '浑源 · 悬空寺', image: 'fa21f951c2e4ef5d244fa69c3dacfa71.jpg' },
+// The portrait gallery and the printed spread are separate sets in the design.
+const memories = [
+  { ref: 13, title: '云雾下的山谷', crop: '50% 50%', enter: 6.49, gather: 7.48, pin: -.37, drift: 5.3, tilt: -4 },
+  { ref: 14, title: '夜色中的石窟', crop: '50% 50%', enter: 6.43, gather: 7.79, pin: -.12, drift: 3.7, tilt: 3 },
+  { ref: 12, title: '古城巷口', crop: '50% 50%', enter: 6.35, gather: 7.38, pin: -.24, drift: 4.6, tilt: -5 },
+  { ref: 10, title: '城市夜景下的合影', crop: '50% 58%', enter: 6.33, gather: 7.73, pin: .12, drift: 4.1, tilt: 4 },
+  { ref: 7, title: '飞舞的经幡', crop: '73% 50%', enter: 6.45, gather: 7.36, pin: .24, drift: 5.7, tilt: -3 },
+  { ref: 11, title: '山野里的自由', crop: '50% 50%', enter: 6.27, gather: 7.53, pin: .37, drift: 4.8, tilt: 5 },
 ];
-const MEMORIES = [
-  { title: '山野里的自由', note: '把脚步交给远方', image: '33c949a8d9d45a62b67c26044f40447f.jpg' },
-  { title: '也把自己拍进风景', note: '这一刻，我在这里', image: '1c08f1e95b744f7a92fa102930aafad2.jpg' },
-  { title: '同行的人', note: '一起走过的，才叫回忆', image: '36d35630d1bcfdda88402a8be74f7a98.jpg' },
-  { title: '向雪山出发', note: '留住冬天，也留住笑容', image: '5e9f31e69989056d7d2f5ef388f6fa9c.jpg' },
+
+const prints = [
+  { ref: 18, title: '草原上的牧群' },
+  { ref: 17, title: '海滩上的阳伞' },
+  { ref: 16, title: '海滨天际线' },
 ];
-type Memory = typeof MEMORIES[number];
-type Size = { width: number; height: number };
+type Photo = { ref: number; title: string };
+type Selection = { photos: Photo[]; initial: number };
+const photo = (item: Photo) => refImage(item.ref);
+const ramp = (p: number, start: number, end: number) => Math.max(0, Math.min(1, (p - start) / (end - start)));
+const ease = (t: number) => t * t * (3 - 2 * t);
+type Progress = MotionValue<number>;
+type Open = (index: number, trigger: HTMLButtonElement) => void;
+type PictureProps = { index: number; progress: Progress; onOpen: Open };
 
-function useAnimatedAlbum() {
-  const [enabled, setEnabled] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)').matches);
-  useEffect(() => {
-    const query = window.matchMedia('(min-width: 900px) and (prefers-reduced-motion: no-preference)');
-    const update = () => setEnabled(query.matches);
-    update();
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return enabled;
-}
-
-function TravelingPhone({ index, progress, size, animated }: { index: number; progress: MotionValue<number>; size: Size; animated: boolean }) {
-  const place = PLACES[index];
-  const spread = [-0.405, -0.27, -0.135, 0, 0.135, 0.27, 0.405][index];
-  const lift = [12, -24, 5, -40, 0, -20, 16][index];
-  const tilt = [-10, -6, -3, 0, 4, 7, 11][index];
-  const x = useTransform(progress, [0, 0.18, 0.4, 0.7, 1], [0, size.width * spread, size.width * spread, (index - 3) * 49, (index - 3) * 49]);
-  const y = useTransform(progress, [0, 0.18, 0.4, 0.7, 1], [20, lift, lift, size.height * 0.24 + 52, size.height * 0.24 + 52]);
-  const rotate = useTransform(progress, [0, 0.18, 0.4, 0.7, 1], [(index - 3) * 2, tilt, tilt, 0, 0]);
-  const scale = useTransform(progress, [0, 0.18, 0.4, 0.7, 1], [index === 3 ? 1.16 : 1.02, 1, 1, 0.22, 0.22]);
-  const opacity = useTransform(progress, [0, 0.07, 0.12, 0.69, 0.77, 1], [index === 3 ? 1 : 0, index === 3 ? 1 : 0, 1, 1, 0, 0]);
-  return <motion.div className="album-device" style={animated ? { x, y, rotate, scale, opacity, zIndex: index === 3 ? 12 : 8 - Math.abs(index - 3) } : undefined}>
-    <div className="album-device-drift" style={{ animationDelay: `${index * -0.7}s` }}><div className="album-device-frame"><div className="album-device-screen">
-      <img src={`./assets/${place.image}`} alt={place.place} loading="lazy" />
-      <span className="album-device-island" aria-hidden="true" /><span className="album-device-time" aria-hidden="true">09:41</span><span className="album-device-brand">屿间</span>
-      <div className="album-device-caption"><span>{place.place}</span><strong>{place.name}</strong></div><span className="album-device-home" aria-hidden="true" />
-    </div></div></div>
-  </motion.div>;
-}
-
-function MemoryCard({ index, progress, size, animated, revealed, onOpen }: { index: number; progress: MotionValue<number>; size: Size; animated: boolean; revealed: boolean; onOpen: (memory: Memory, button: HTMLButtonElement) => void }) {
-  const memory = MEMORIES[index];
-  const start = 0.69 + index * 0.04;
-  const endX = size.width * [-0.3, -0.1, 0.1, 0.3][index];
-  const endY = [-64, -108, -114, -70][index];
-  const endRotate = [-9, -4, 5, 10][index];
-  const x = useTransform(progress, [0, start, start + 0.09, 1], [0, 0, endX, endX]);
-  const y = useTransform(progress, [0, start, start + 0.09, 1], [55, 55, endY, endY]);
-  const rotate = useTransform(progress, [0, start, start + 0.09, 1], [0, 0, endRotate, endRotate]);
-  const scale = useTransform(progress, [0, start, start + 0.09, 1], [0.25, 0.25, 1, 1]);
-  const opacity = useTransform(progress, [0, start, start + 0.04, 1], [0, 0, 1, 1]);
-  return <motion.div className="album-memory" style={animated ? { x, y, rotate, scale, opacity, pointerEvents: revealed ? 'auto' : 'none' } : undefined} aria-hidden={!revealed} inert={!revealed}>
-    <button className="album-memory-button" type="button" tabIndex={revealed ? 0 : -1} onClick={event => onOpen(memory, event.currentTarget)} aria-label={`查看大图：${memory.title}`}>
-      <img src={`./assets/${memory.image}`} alt={memory.title} loading="lazy" /><span className="album-memory-title">{memory.title}</span><span className="album-memory-note">{memory.note}</span><span className="album-memory-corner" aria-hidden="true">＋</span>
-    </button>
-  </motion.div>;
-}
-
-export const SevenPhonesAndAlbum: React.FC = () => {
-  const section = useRef<HTMLElement>(null);
-  const scene = useRef<HTMLDivElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const trigger = useRef<HTMLButtonElement | null>(null);
-  const [selected, setSelected] = useState<Memory | null>(null);
-  const [size, setSize] = useState<Size>({ width: 1100, height: 540 });
-  const [revealedCount, setRevealedCount] = useState(0);
-  const animated = useAnimatedAlbum();
-  const scrollYProgress = useSectionProgress(section);
-  const bookOpacity = useTransform(scrollYProgress, [0, 0.32, 0.5, 1], [0, 0, 1, 1]);
-  const bookY = useTransform(scrollYProgress, [0, 0.32, 0.55, 1], [70, 70, 0, 0]);
-  const bookScale = useTransform(scrollYProgress, [0, 0.32, 0.55, 1], [0.88, 0.88, 1, 1]);
-  const printsOpacity = useTransform(scrollYProgress, [0, 0.66, 0.77, 1], [0, 0, 1, 1]);
-  const firstCaption = useTransform(scrollYProgress, [0, 0.4, 0.52, 1], [1, 1, 0, 0]);
-  const secondCaption = useTransform(scrollYProgress, [0, 0.44, 0.58, 1], [0, 0, 1, 1]);
-  const lineScale = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  useEffect(() => {
-    const element = scene.current;
-    if (!element) return;
-    const resize = () => setSize({ width: element.clientWidth, height: element.clientHeight });
-    resize();
-    const observer = new ResizeObserver(resize);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  useMotionValueEvent(scrollYProgress, 'change', value => {
-    const count = MEMORIES.filter((_, index) => value >= 0.73 + index * 0.04).length;
-    setRevealedCount(previous => previous === count ? previous : count);
+function FloatingPhoto({ index, progress, onOpen }: PictureProps) {
+  const item = memories[index];
+  const transform = useTransform(progress, p => {
+    const enter = ease(ramp(p, item.enter, item.enter + .39));
+    const collect = ease(ramp(p, item.gather, 8.44 + (item.gather - 7.36) * .22));
+    // Converge horizontally before dropping below the top edge of the book.
+    const x = 'calc(var(--start-x) * ' + (1 - collect) + ' + var(--book-w) * ' + item.pin * collect + ')';
+    const y = 'calc(var(--start-y) * ' + (1 - collect) + ' + ' + (56 * collect + (1 - enter) * 6) + 'svh)';
+    const scale = .56 + .44 * enter - .72 * collect;
+    return 'translate3d(' + x + ',' + y + ',0) scale(' + scale + ') rotate(' + (item.tilt * (1 - enter)) + 'deg)';
   });
-  useEffect(() => {
-    if (!selected) return;
-    if (dialog.current && !dialog.current.open) dialog.current.showModal();
-    const previous = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previous; };
-  }, [selected]);
-  function openMemory(memory: Memory, button: HTMLButtonElement) { trigger.current = button; setSelected(memory); }
-  function restoreFocus() { setSelected(null); trigger.current?.focus({ preventScroll: true }); }
-  return <section ref={section} id="multi-devices" className={`album-section${animated ? ' album-animated' : ' album-static'}`} aria-labelledby="album-heading">
-    <span id={animated ? 'travel-book' : undefined} className="album-scroll-anchor" aria-hidden="true" />
-    <div className="album-stage">
-      <header className="album-header"><span className="album-eyebrow"><span />旅途，值得好好收藏</span><h2 id="album-heading">散落在路上的，<br className="album-mobile-break" />汇成一本旅行。</h2><div className="album-description"><motion.p style={animated ? { opacity: firstCaption } : undefined}>七段行迹，各有风景。把沿途的每一次心动，留在屿间。</motion.p>{animated && <motion.p className="album-description-later" style={{ opacity: secondCaption }}>照片回到纸页，回忆有了形状。点开一张照片，重温那时的自己。</motion.p>}</div></header>
-      <div ref={scene} className="album-scene">
-        <div className="album-phone-deck" aria-label="七段旅行记录">{PLACES.map((place, index) => <TravelingPhone key={place.image} index={index} progress={scrollYProgress} size={size} animated={animated} />)}</div>
-        <motion.article id={animated ? undefined : 'travel-book'} className="album-book" style={animated ? { opacity: bookOpacity, y: bookY, scale: bookScale } : undefined} aria-label="打开的纸质旅行画册">
-          <div className="album-book-cover"><div className="album-book-pages"><div className="album-page album-page-left"><span className="album-page-kicker">屿间 · 旅行手记</span><h3>这一程，<br />有山河，也有我们。</h3><p>从一张照片，到一段故事。<br />让走过的路，成为翻得开的回忆。</p><motion.div className="album-printed-photos" style={animated ? { opacity: printsOpacity } : undefined}>{PLACES.slice(0, 4).map(place => <img key={place.image} src={`./assets/${place.image}`} alt="" loading="lazy" />)}</motion.div><span className="album-page-number">— 01 —</span></div><div className="album-page album-page-right"><span className="album-page-kicker">我的旅途收藏</span><motion.div className="album-printed-photos album-printed-right" style={animated ? { opacity: printsOpacity } : undefined}>{PLACES.slice(4).map(place => <img key={place.image} src={`./assets/${place.image}`} alt="" loading="lazy" />)}</motion.div><p className="album-handwritten">风景会远去，<br />而这一刻会留下。</p><span className="album-page-number">— 02 —</span></div></div><span className="album-book-ribbon" aria-hidden="true" /></div>
-        </motion.article>
-        <div className="album-memories" aria-label="旅途中的我们">{MEMORIES.map((memory, index) => <MemoryCard key={memory.image} index={index} progress={scrollYProgress} size={size} animated={animated} revealed={!animated || revealedCount > index} onOpen={openMemory} />)}</div>
-      </div>
-      <div className="album-bottom"><span>收藏沿途风景</span><div className="album-progress" aria-hidden="true"><motion.span style={animated ? { scaleX: lineScale } : undefined} /></div><span>重温旅行的我们</span></div>
+  const opacity = useTransform(progress, [item.enter, item.enter + .35, 8.4, 8.57], [0, 1, 1, 0]);
+  return <motion.div className="memory-float" style={{ transform, opacity }}>
+    <div className="memory-drift" style={{ animationDelay: -index * 1.31 + 's', animationDuration: item.drift + 's' }}>
+      <button type="button" aria-label={'查看大图，' + item.title} onClick={e => onOpen(index, e.currentTarget)}>
+        <img src={photo(item)} alt={item.title} style={{ objectPosition: item.crop }} decoding="async" />
+      </button>
     </div>
-    <dialog ref={dialog} className="album-dialog" aria-labelledby="album-dialog-title" onClose={restoreFocus} onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}><div className="album-dialog-content"><button className="album-dialog-close" type="button" onClick={() => dialog.current?.close()} aria-label="关闭照片" autoFocus>×</button>{selected && <><img className="album-dialog-image" src={`./assets/${selected.image}`} alt={selected.title} /><div className="album-dialog-caption"><h3 id="album-dialog-title">{selected.title}</h3><p>{selected.note}</p></div></>}</div></dialog>
+  </motion.div>;
+}
+
+function Print({ index, progress, onOpen }: PictureProps) {
+  const start = 8.23 + index * .24;
+  const opacity = useTransform(progress, [start, start + .26], [0, 1]);
+  const y = useTransform(progress, [start, start + .26], ['5%', '0%']);
+  const item = prints[index];
+  return <motion.button className={'memory-print memory-print-' + index} type="button"
+      aria-label={'翻看照片，' + item.title} onClick={event => onOpen(index, event.currentTarget)} style={{ opacity, y }}>
+    <img src={photo(item)} alt={item.title} decoding="async" />
+  </motion.button>;
+}
+
+function TravelBook({ progress, onOpen, mode }: { progress: Progress; onOpen: Open; mode: string }) {
+  const transform = useTransform(progress, p => {
+    const arrival = ease(ramp(p, 7.35, 8.6));
+    const lift = ease(ramp(p, 9.12, 9.81));
+    return 'translate3d(0, calc(' + (88 * (1 - arrival)) + 'svh - var(--book-lift) * ' + lift + '), 0)';
+  });
+  const copyOpacity = useTransform(progress, [9.37, 9.65], [0, 1]);
+  const copyY = useTransform(progress, [9.37, 9.72], [14, 0]);
+  const description = useTransform(progress, [9.56, 9.81], [0, 1]);
+  const action = useTransform(progress, [9.72, 9.94], [0, 1]);
+  return <motion.article className="memory-book" aria-label="打开的旅行书" style={{ transform }}>
+    <div className="memory-pages" inert={mode !== 'pages'}>
+      <span className="memory-caption-left">
+        <svg aria-hidden="true" viewBox="0 0 318 139" preserveAspectRatio="none">
+          <path d="M0 5 Q154 43 318 65" fill="none" stroke="#55fbab" strokeWidth="2.4" />
+        </svg>
+        {prints[0].title}
+      </span>
+      <span className="memory-caption-right">{prints[1].title}<br/>{prints[2].title}</span>
+      {prints.map((item, index) => <Print key={item.ref} {...{ index, progress, onOpen }}/>)}
+    </div>
+    <motion.div className="memory-intro" style={{ opacity: copyOpacity, y: copyY }} inert={mode !== 'intro'}>
+      <InkTitle>回到你手中</InkTitle>
+      <h2>将您的旅程变成一本旅行书</h2>
+      <motion.p style={{ opacity: description }}>一份珍藏您旅行回忆的精美纪念品。<br />只需按一下按钮即可制作完成。</motion.p>
+      <motion.button style={{ opacity: action }} className="memory-acquire" type="button" aria-label="获得一本，预览旅行书照片" aria-haspopup="dialog"
+        onClick={event => onOpen(0, event.currentTarget)}>获得一本 <ArrowRight size={22} strokeWidth={1.6} /></motion.button>
+    </motion.div>
+  </motion.article>;
+}
+
+// Only currently visible controls participate in keyboard navigation.
+function activeArea(p: number) {
+  if (p >= 6.72 && p < 7.48) return 'photos';
+  if (p >= 8.88 && p < 9.32) return 'pages';
+  if (p >= 9.78) return 'intro';
+  return 'transition';
+}
+
+function PhotoViewer({ photos, initial, onClose }: Selection & { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState(initial);
+  const step = (delta: number) => setIndex(i => (i + delta + photos.length) % photos.length);
+  useEffect(() => {
+    const node = dialog.current!;
+    if (!node.open) node.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previous; };
+  }, []);
+  return createPortal(<dialog ref={dialog} className="memory-viewer" aria-label="旅行书照片预览" onClose={onClose}
+    onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
+    onKeyDown={e => {
+      if (e.key === 'ArrowLeft') step(-1);
+      if (e.key === 'ArrowRight') step(1);
+    }}>
+    <div className="memory-viewer-content">
+      <button type="button" className="memory-close" aria-label="关闭照片" onClick={() => dialog.current?.close()} autoFocus><X /></button>
+      <img alt={photos[index].title} src={photo(photos[index])} />
+      <div className="memory-viewer-nav">
+        <button type="button" aria-label="上一张" onClick={() => step(-1)}><ChevronLeft /></button>
+        <div aria-live="polite">{photos[index].title}<small>{index + 1} / {photos.length}</small></div>
+        <button type="button" aria-label="下一张" onClick={() => step(1)}><ChevronRight /></button>
+      </div>
+    </div>
+  </dialog>, document.body);
+}
+
+function AlbumScene({ progress }: { progress: Progress }) {
+  const [mode, setMode] = useState(() => activeArea(progress.get()));
+  const active = useRef(mode);
+  useMotionValueEvent(progress, 'change', p => {
+    const next = activeArea(p);
+    if (next !== active.current) {
+      active.current = next;
+      setMode(next);
+    }
+  });
+  const [selected, setSelected] = useState<Selection | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const open = (photos: Photo[]): Open => (initial, button) => {
+    trigger.current = button;
+    setSelected({ photos, initial });
+  };
+  const stage = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const root = stage.current!;
+    let visible = true;
+    const update = () => root.toggleAttribute('data-paused', !visible || document.hidden);
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    observer.observe(root);
+    document.addEventListener('visibilitychange', update);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', update);
+    };
+  }, []);
+  const opacity = useTransform(progress, [6.71, 6.98, 7.3, 7.49], [0, 1, 1, 0]);
+  const y = useTransform(progress, [6.71, 6.98, 7.3, 7.49], ['5svh', '0svh', '0svh', '-4svh']);
+  return <section ref={stage} className="memory-stage" aria-label="重温旅途" data-mode={mode}>
+    <div className="memory-photos" inert={mode !== 'photos'}>
+      {memories.map((item, index) => <FloatingPhoto key={item.ref} index={index} progress={progress} onOpen={open(memories)} />)}
+    </div>
+    <motion.div className="memory-caption" style={{ opacity, y }} aria-hidden={mode !== 'photos'}>
+      <InkTitle>实时更新</InkTitle>
+      <h2>和家人与朋友共享旅程</h2>
+    </motion.div>
+    <TravelBook progress={progress} mode={mode} onOpen={open(prints)} />
+    {selected !== null && <PhotoViewer {...selected} onClose={() => {
+      setSelected(null);
+      trigger.current?.focus({ preventScroll: true });
+    }} />}
   </section>;
-};
+}
+
+export function SevenPhonesAndAlbum({ progress, phase }: { progress: Progress; phase: number }) {
+  // Start decoding in the preceding chapter; never compete with the hero for bandwidth.
+  return phase >= 5 ? <AlbumScene progress={progress} /> : null;
+}

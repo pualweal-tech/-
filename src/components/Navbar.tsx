@@ -1,146 +1,66 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { GetApp, Wordmark } from './Brand';
 
-export function Navbar({ onExperience }: { onExperience: () => void }) {
-  const menuButton = useRef<HTMLButtonElement>(null);
+const links = [
+  ['datong-route', '旅行计划'], ['cultural-track', '旅行足迹'],
+  ['multi-devices', '重温旅途'], ['travel-book', '旅行书'],
+  ['details', '关于屿间'], ['reviews', '用户评价'], ['download', '获取 App'],
+];
+
+export function Navbar({ onExperience, onLogin }: { onExperience: () => void; onLogin: () => void }) {
   const [menu, setMenu] = useState(false);
-  const [tone, setTone] = useState<'hero' | 'paper' | 'night'>('hero');
-
-  useEffect(() => {
-    // 监听叙事区自定义分镜变化事件
-    const handlePhaseChange = (e: Event) => {
-      const customEvent = e as CustomEvent<{ phase: number; tone: 'hero' | 'paper' | 'night' }>;
-      if (window.scrollY <= 20) {
-        setTone(customEvent.detail.tone);
+  const header = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(() => window.scrollY > 48);
+  useLayoutEffect(() => {
+    let wasCompact = window.scrollY > 48;
+    setCompact(wasCompact);
+    const update = () => {
+      const next = window.scrollY > 48;
+      if (wasCompact !== next) {
+        wasCompact = next;
+        setCompact(next);
       }
     };
-    window.addEventListener('story-phase-change', handlePhaseChange);
-
-    let raf = 0;
-    const update = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        const story = document.getElementById('story');
-        if (!story) return;
-
-        const scrollY = window.scrollY;
-        // 如果在叙事区内部（顶部）
-        if (scrollY <= 20) {
-          const storyTone = (story.dataset.tone as 'hero' | 'paper' | 'night') || 'hero';
-          setTone(storyTone);
-        } else {
-          // 离开了叙事区，进入七机画册或关于页面
-          setTone('paper');
-        }
-      });
-    };
-
-    update();
     window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-
-    return () => {
-      window.removeEventListener('story-phase-change', handlePhaseChange);
-      cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
-    };
+    return () => window.removeEventListener('scroll', update);
   }, []);
-
   useEffect(() => {
     if (!menu) return;
-    const close = (e: KeyboardEvent) => {
+    const outside = (e: Event) => {
+      if (!header.current?.contains(e.target as Node)) setMenu(false);
+    };
+    const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMenu(false);
-        menuButton.current?.focus();
+        toggle.current?.focus({ preventScroll: true });
       }
     };
-    window.addEventListener('keydown', close);
-    return () => window.removeEventListener('keydown', close);
+    document.addEventListener('keydown', esc);
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('keydown', esc);
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
   }, [menu]);
-
-  const handleNavClick = (id: string) => {
-    setMenu(false);
-    if (id === 'top') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    if (id === 'datong-route') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      // 触发分镜 1 (路线规划)
-      const story = document.getElementById('story');
-      if (story) {
-        const dot = story.querySelector<HTMLButtonElement>('.story-stepper button:nth-child(2)');
-        dot?.click();
-      }
-      return;
-    }
-    if (id === 'cultural-track') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      // 触发分镜 5 (暗夜旅途追迹)
-      const story = document.getElementById('story');
-      if (story) {
-        const dot = story.querySelector<HTMLButtonElement>('.story-stepper button:nth-child(6)');
-        dot?.click();
-      }
-      return;
-    }
-    if (id === 'travel-book') {
-      const el = document.getElementById('multi-devices');
-      el?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-    if (id === 'details') {
-      const el = document.getElementById('details');
-      el?.scrollIntoView({ behavior: 'smooth' });
-      return;
-    }
-  };
-
-  return (
-    <header className={'site-header tone-' + tone}>
-      <div className="nav-wrap">
-        <a className="brand" href="#top" onClick={(e) => { e.preventDefault(); handleNavClick('top'); }} aria-label="屿间，返回首页">
-          <img src="./assets/sail.svg" alt="" />
-          <span>屿间</span>
-        </a>
-
-        <nav id="main-navigation" aria-label="主要导航" className={menu ? 'nav-links is-open' : 'nav-links'}>
-          {[
-            ['datong-route', '旅行计划'],
-            ['cultural-track', '旅途追迹'],
-            ['travel-book', '旅行画册'],
-            ['details', '关于屿间']
-          ].map(([id, name]) => (
-            <a
-              key={id}
-              href={'#' + id}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(id);
-              }}
-            >
-              {name}
-            </a>
-          ))}
-        </nav>
-
-        <div className="nav-actions">
-          <button className="button button-small" onClick={onExperience}>
-            体验屿间
-          </button>
-          <button
-            ref={menuButton}
-            className="menu-toggle"
-            aria-label={menu ? '关闭导航' : '打开导航'}
-            aria-controls="main-navigation"
-            aria-expanded={menu}
-            onClick={() => setMenu(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </div>
-    </header>
-  );
+  const close = () => setMenu(false);
+  return <header className={'site-header' + (compact ? ' compact' : '')} ref={header}>
+    <div className="nav-wrap">
+      <a href="#top" aria-label="屿间，返回首页" onClick={close}><Wordmark/></a>
+      <button className="login" type="button" onClick={() => { close(); onLogin(); }} aria-haspopup="dialog">登录</button>
+      <span className="nav-app" inert={!compact}>
+        <GetApp onClick={() => { close(); onExperience(); }}/>
+      </span>
+      <button className="menu-toggle" type="button" ref={toggle} aria-expanded={menu}
+        aria-label={menu ? '关闭导航' : '打开导航'} aria-controls="main-navigation" onClick={() => setMenu(!menu)}>
+        {menu ? <X/> : <Menu/>}
+      </button>
+    </div>
+    <nav id="main-navigation" hidden={!menu} aria-label="主要导航">
+      {links.map(([id, label]) => <a key={id} href={'#' + id} onClick={close}>{label}</a>)}
+    </nav>
+  </header>;
 }

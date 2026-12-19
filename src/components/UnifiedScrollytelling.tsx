@@ -1,520 +1,173 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { motion, useMotionValue, useTransform, animate, MotionValue } from 'framer-motion';
-import { Map, CalendarDays, NotebookPen, Mouse, Sparkles } from 'lucide-react';
-import { Phone, RouteMap } from './Phone';
-import { chapters, pictures } from '../data';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { motion, useMotionValueEvent, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
+import { Star } from 'lucide-react';
+import { Phone } from './Phone';
+import { GetApp, InkTitle } from './Brand';
+import { SevenPhonesAndAlbum } from './SevenPhonesAndAlbum';
+import { useSectionProgress } from '../useSectionProgress';
+import { refImage } from '../photos';
 
-// 9个离散分镜对应的精确进度锚点
-const PHASE_PROGRESS = [0.0, 0.16, 0.28, 0.38, 0.48, 0.60, 0.73, 0.86, 1.0];
-
-const STEP_LABELS = [
-  '行走之间',
-  '大同慢游',
-  '时空便签',
-  '停留时刻',
-  '故事归处',
-  '华严晨钟',
-  '云冈微笑',
-  '悬空奇迹',
-  '古城长烟'
+const scenes = [
+  ['datong-route', '旅行计划', '规划你的', '下一次探险'],
+  ['plan-stay', '旅行回顾', '添加你的', '动态和心情'],
+  ['plan-notes', '旅行灵感', '个性化定制私人', '旅行计划'],
+  ['cultural-track', '旅途追踪', '自动记录你的', '旅行路线'],
+  ['share', '实时更新', '和家人与朋友共享旅程'],
+  ['stats', '参观国家', '记录您的旅途数据'],
 ];
+const chapters = [['datong-route', '计划'], ['cultural-track', '足迹'], ['multi-devices', '重温']];
+const last = 10;
+const anchors = [...scenes.map(s => s[0]), 'multi-devices', 'gather', 'album', 'travel-book'];
 
-const plans = [
-  {
-    title: '把想去的地方，连成路线',
-    text: '从大同到云冈区，再去浑源。地图上看清沿途，让出发更从容。',
-    icon: Map
-  },
-  {
-    title: '为每一站，留一点时间',
-    text: '安排住宿与停留，把时间花在喜欢的地方，也给偶遇留些空白。',
-    icon: CalendarDays
-  },
-  {
-    title: '让照片和心情，都有归处',
-    text: '添上沿途的影像与随记。回头看时，每次故事都能找到来处。',
-    icon: NotebookPen
-  }
-];
+type Progress = MotionValue<number>;
+type StoryProps = { onExperience: () => void };
 
-function useViewport() {
-  const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
-  useEffect(() => {
-    const change = () => setSize({ w: window.innerWidth, h: window.innerHeight });
-    window.addEventListener('resize', change);
-    return () => window.removeEventListener('resize', change);
-  }, []);
-  return size;
-}
-
-function FloatingNote({ p, index }: { p: MotionValue<number>; index: number }) {
-  const images = [pictures.carvings, pictures.temple, pictures.hiker];
-  const names = ['石壁上的时光', '抬头，看见悬空寺', '山野间的我们'];
-  const targets = [[-126, -156], [137, 0], [-99, 191]][index];
-
-  // 便签在 Phase 2~4 (p: 0.24 ~ 0.50) 浮现出来
-  const x = useTransform(p, [0.18, 0.27, 0.48, 0.54], [0, targets[0], targets[0], 0]);
-  const y = useTransform(p, [0.18, 0.27, 0.48, 0.54], [0, targets[1], targets[1], 30]);
-  const opacity = useTransform(p, [0.18, 0.24, 0.49, 0.53], [0, 1, 1, 0]);
-  const scale = useTransform(p, [0.18, 0.27, 0.49, 0.54], [0.45, 1, 1, 0.4]);
-
-  return (
-    <motion.figure
-      className={'floating-note floating-note-' + index}
-      style={{ x, y, opacity, scale, rotate: [-9, 9, -5][index] }}
-      aria-hidden="true"
-    >
-      <img src={images[index]} alt="" />
-      <figcaption>{names[index]}</figcaption>
-    </motion.figure>
-  );
-}
-
-function HeroCopy({ onExperience, onStart }: { onExperience: () => void; onStart: () => void }) {
-  return (
+function Hero({ progress, onExperience, active }: StoryProps & { progress: Progress; active: boolean }) {
+  const y = useTransform(progress, [0, .79], ['0%', '-100%']);
+  return <motion.div style={{ y }} className="hero" inert={!active} aria-hidden={!active}>
+    <div className="hero-photo">
+      <img src={refImage(0)} alt="雪山脚下的高原湖泊和五彩经幡" fetchPriority="high" />
+    </div>
     <div className="hero-copy">
-      <span className="hero-eyebrow">
-        <Sparkles size={14} className="inline mr-1 text-[#ff5279]" /> 让每一次出发，都有迹可循
-      </span>
-      <h1>行走之间，<br /><em>遇见生活。</em></h1>
-      <p>沿着地图出发，向地方生活靠近。<br />用路线、影像与手记，收藏属于你的旅途。</p>
-      <div className="hero-actions">
-        <button className="button" onClick={onExperience}>开启我的旅途</button>
-        <button
-          className="hero-secondary"
-          onClick={onStart}
-          style={{ background: 'none', border: 'none', cursor: 'pointer' }}
-        >
-          看看如何记录 ↓
-        </button>
+      <div className="awards">
+        <span><img src={refImage(1)} alt=""/>App Store 年度旅行精选</span>
+        <span><Star aria-hidden="true"/>Google Play 编辑推荐奖</span>
       </div>
-      <div className="hero-caption">此刻出发 · 山西大同</div>
-    </div>
-  );
-}
-
-function StaticStory({ onExperience }: { onExperience: () => void }) {
-  return (
-    <div className="static-story" id="story">
-      <section className="static-hero">
-        <img src={pictures.hero} alt="树木环绕的古城与寺庙" />
-        <HeroCopy onExperience={onExperience} onStart={() => {}} />
-      </section>
-      <section className="static-plan" id="datong-route">
-        <span className="section-label">TRIP OVERVIEW · 旅程规划</span>
-        <h2 className="section-title">规划你的<br />下一次探索</h2>
-        <div className="static-map"><RouteMap /></div>
-        {plans.map(s => (
-          <article key={s.title}>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-          </article>
-        ))}
-      </section>
-      <section className="static-films" id="cultural-track">
-        <span className="section-label">TRAVEL TRACKER · 旅途追迹</span>
-        <h2 className="section-title">重温每一个<br />值得记住的瞬间</h2>
-        <div>
-          {chapters.map(c => (
-            <figure key={c.title}>
-              <img src={c.image} alt={c.location} />
-              <figcaption>
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-              </figcaption>
-            </figure>
-          ))}
+      <span className="hero-kicker">适合你所有探险的一站式旅行 App</span>
+      <h1>适合你所有探险的<br/>一站式旅行 App</h1>
+      <p>加入旅行者的行列，使用「屿间」寻找、记录并重温你的旅程。无论是山川徒步、跨国自驾，还是城市闲步，皆可优雅收录。</p>
+      <div className="hero-actions">
+        <GetApp onClick={onExperience}/>
+        <div className="rating">
+          <div aria-hidden="true">{[0,1,2,3,4].map(n => <Star key={n} fill="currentColor"/>)}</div>
+          <b>4.9 分 (46,000+ 评价)</b>
         </div>
-      </section>
+      </div>
     </div>
-  );
+  </motion.div>;
 }
 
-export function UnifiedScrollytelling({ onExperience }: { onExperience: () => void }) {
-  const v = useViewport();
-  if (v.w < 900) {
-    return <StaticStory onExperience={onExperience} />;
-  }
-  return <DesktopStory onExperience={onExperience} width={v.w} height={v.h} />;
+function SceneCopy({ progress, index, selected }: { progress: Progress; index: number; selected: boolean }) {
+  const [id, label, title, line] = scenes[index-1];
+  const moving = index === 3 || index === 6;
+  const starts = index === 1 ? .66 : index === 4 ? 3.63 : index - .50;
+  const ends = index + (moving ? .38 : .5);
+  const times = [starts, starts + .23, ends - .23, ends];
+  const y = useTransform(progress, times, [1, 0, 0, -1]);
+  const offset = useTransform(y, n => 'translateY(calc(var(--rise) * ' + n + '))');
+  const opacity = useTransform(progress, times, [0, 1, 1, 0]);
+  return <motion.div className={'scene-copy ' + (index <= 3 ? 'plan-copy' : 'track-copy')}
+    style={{ transform: offset, opacity }} aria-hidden={!selected} data-active={selected} data-copy={id}>
+    <InkTitle>{label}</InkTitle>
+    <h2>{title}{line && <><br/>{line}</>}</h2>
+  </motion.div>;
 }
 
-function DesktopStory({ onExperience, width, height }: { onExperience: () => void; width: number; height: number }) {
-  const ref = useRef<HTMLElement>(null);
-  const p = useMotionValue(0);
+// Native scroll is linear in scene units. Individual segments have their own
+// short ease-in/out and a long settled section on either side of each cut.
+function between(p: number, a: number, b: number) {
+  return Math.max(0, Math.min(1, (p - a) / (b - a)));
+}
+function ease(p: number, a: number, b: number) {
+  const t = between(p, a, b);
+  return t * t * (3 - 2 * t);
+}
+function PhoneCarrier({ progress, phase, reduced }: { progress: Progress; phase: number; reduced: boolean }) {
+  const carrier = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = carrier.current!;
+    const stage = el.parentElement!;
+    let w = 0, h = 0, small = false, ratio = 0, travel = 0, phoneH = 0, coverH = 0, coverY = 0;
+    const paint = (p: number) => {
+      const entry = ease(p, 0, .96);
+      const inspiration = ease(p, 2.44, 2.93);
+      const cross = ease(p, 3.19, 3.95);
+      const relive = ease(p, 6.26, 6.95);
+      const leave = between(p, 7.3, 8.35);
+      const x = small ? 0 : travel * (-entry + .28 * inspiration + 1.72 * cross) * (1 - relive);
+      const normalY = small ? h * .095 : h * .021;
+      const y = coverY * (1 - entry) + normalY * (entry - relive) - h * (.13 * relive + .72 * leave);
+      const angleX = (small ? 12 : 17) * (1 - entry);
+      const angleY = small || reduced ? 0 : (12 * entry - 7 * inspiration - 17 * cross) * (1 - relive);
+      const scale = (coverH / phoneH) * (1 - entry) + (entry - relive) + ratio * relive;
+      el.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) perspective(' + Math.max(950,h*1.6) + 'px) rotateX(' +
+        angleX + 'deg) rotateY(' + angleY + 'deg) scale(' + scale + ')';
+    };
+    const measure = () => {
+      w = stage.clientWidth;
+      h = stage.clientHeight;
+      small = getComputedStyle(stage).getPropertyValue('--narrow').trim() === '1';
+      const aspect = 340 / 737;
+      phoneH = small ? Math.min(h * .545, w * 1.13) : Math.min(h * .70, w * .57);
+      const filmH = small ? Math.min(h * .4, w * .70) : Math.min(h * .5, w * .18 / aspect);
+      ratio = filmH / phoneH;
+      travel = Math.min(w * .181, h * .36);
+      coverH = small ? Math.min(w * 1.46, h * .92) : Math.min(h * 1.095, w * .638);
+      const rad = (small ? 12 : 17) * Math.PI / 180;
+      const half = coverH * .5 * Math.cos(rad) / (1 + coverH * .5 * Math.sin(rad) / Math.max(950,h*1.6));
+      // Match the phone's top edge with the space below the acquisition row.
+      const actions = stage.querySelector<HTMLElement>('.hero-actions')!;
+      const copy = actions.offsetParent as HTMLElement;
+      const bottom = copy.offsetTop + actions.offsetTop + actions.offsetHeight;
+      const start = Math.max(bottom + Math.min(38, h*.041), h * (small ? .60 : .634));
+      coverY = start + half - h / 2;
+      Object.assign(el.style, { width: phoneH * aspect + 'px', height: phoneH + 'px',
+        marginTop: -phoneH / 2 + 'px', marginLeft: -phoneH * aspect / 2 + 'px' });
+      paint(progress.get());
+    };
+    const watcher = new ResizeObserver(measure);
+    watcher.observe(stage);
+    watcher.observe(stage.querySelector('.hero-copy')!);
+    measure();
+    const unsubscribe = progress.on('change', paint);
+    return () => { watcher.disconnect(); unsubscribe(); };
+  }, [progress, reduced]);
+  return <div className="phone-carrier" ref={carrier} inert={phase === 0 || phase >= 8} aria-hidden={phase >= 8}>
+    <Phone phase={phase} progress={progress}/>
+  </div>;
+}
 
-  // 状态机：0 ~ 8
+function ChapterNav({ progress, phase }: { progress: Progress; phase: number }) {
+  const current = phase < 4 ? 0 : phase < 7 ? 1 : 2;
+  const opacity = useTransform(progress, [.79, .98], [0, 1]);
+  const y = useTransform(progress, [.79, .98], [20, 0]);
+  const backing = useTransform(progress, [7.66, 7.92, 8.33, 8.58], [0, 1, 1, 0]);
+  return <motion.nav className="chapter-nav" data-current={current} aria-label="旅行章节" style={{ opacity, y }} inert={phase === 0}>
+    <motion.span className="chapter-backing" style={{ opacity: backing }} aria-hidden="true"/>
+    <span className="chapter-stamp" aria-hidden="true"/>
+    {chapters.map(([id, name], i) =>
+      <a key={id} href={'#' + id} aria-current={i === current ? 'step' : undefined}>{name}</a>)}
+  </motion.nav>;
+}
+
+export function UnifiedScrollytelling({ onExperience }: StoryProps) {
+  const story = useRef<HTMLElement>(null);
+  const reduced = !!useReducedMotion();
+  const progress = useSectionProgress(story, last, reduced);
   const [phase, setPhase] = useState(0);
-  const phaseRef = useRef(0);
-  const [chapter, setChapter] = useState(0);
-
-  // 动画控制引用
-  const animControls = useRef<{ stop: () => void } | null>(null);
-  const lastWheelTime = useRef(0);
-  const accumulatedDelta = useRef(0);
-
-  const w = Math.min(326, height * 0.375, width * 0.24);
-  const h = w * 2.04;
-  const side = Math.min(width * 0.23, 306);
-
-  // 核心平滑切换函数：立即起步，自然减速，准确停住
-  const goToPhase = useCallback((target: number, duration = 0.62) => {
-    target = Math.max(0, Math.min(8, target));
-    if (animControls.current) {
-      animControls.current.stop();
+  const prev = useRef(0);
+  const sync = (p: number) => {
+    const next = Math.round(p);
+    if (next !== prev.current) {
+      prev.current = next;
+      setPhase(next);
     }
-
-    phaseRef.current = target;
-    setPhase(target);
-    const targetChapter = Math.max(0, Math.min(3, target - 5));
-    setChapter(targetChapter);
-
-    const targetP = PHASE_PROGRESS[target];
-
-    // 同步到 DOM 属性，便于 Navbar 读取 tone
-    if (ref.current) {
-      ref.current.dataset.phase = String(target);
-      const tone = target === 0 ? 'hero' : target >= 5 ? 'night' : 'paper';
-      ref.current.dataset.tone = tone;
-      window.dispatchEvent(new CustomEvent('story-phase-change', { detail: { phase: target, tone } }));
-    }
-
-    // 采用专业高精度减速曲线 [0.16, 1, 0.3, 1]
-    animControls.current = animate(p, targetP, {
-      duration,
-      ease: [0.16, 1, 0.3, 1]
-    });
-  }, [p]);
-
-  // 滚轮交互拦截与分镜推进
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      // 只有当页面在顶部（叙事区内）时才拦截
-      const scrollY = window.scrollY;
-      const isAtTop = scrollY <= 15;
-
-      if (!isAtTop) {
-        // 用户已经滚动到多机画册或下方内容
-        // 如果向上滚动且已回到了顶部，重新激活第8分镜
-        if (scrollY <= 15 && e.deltaY < 0) {
-          goToPhase(8);
-        }
-        return;
-      }
-
-      const now = Date.now();
-      const dt = now - lastWheelTime.current;
-      const delta = e.deltaY;
-
-      // 惯性抑制与快速连滚保护
-      if (dt < 460) {
-        // 允许中途反向立即生效
-        const isReverse = (accumulatedDelta.current > 0 && delta < -18) || (accumulatedDelta.current < 0 && delta > 18);
-        if (isReverse) {
-          accumulatedDelta.current = delta;
-          lastWheelTime.current = now;
-          if (delta > 0 && phaseRef.current < 8) {
-            e.preventDefault();
-            goToPhase(phaseRef.current + 1);
-          } else if (delta < 0 && phaseRef.current > 0) {
-            e.preventDefault();
-            goToPhase(phaseRef.current - 1);
-          }
-          return;
-        }
-
-        // 同方向的惯性余量只算一次，阻止页面跳动
-        if ((delta > 0 && phaseRef.current < 8) || (delta < 0 && phaseRef.current > 0)) {
-          e.preventDefault();
-        }
-        return;
-      }
-
-      // 过滤轻微触控漂移
-      if (Math.abs(delta) < 16) {
-        return;
-      }
-
-      if (delta > 0) {
-        // 向下滚动一格
-        if (phaseRef.current < 8) {
-          e.preventDefault();
-          accumulatedDelta.current = delta;
-          lastWheelTime.current = now;
-          goToPhase(phaseRef.current + 1);
-        } else {
-          // 在第8分镜向下滚动：平滑离开叙事区，进入七机画册
-          const nextSec = document.getElementById('multi-devices');
-          if (nextSec) {
-            e.preventDefault();
-            nextSec.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      } else if (delta < 0) {
-        // 向上滚动一格
-        if (phaseRef.current > 0) {
-          e.preventDefault();
-          accumulatedDelta.current = delta;
-          lastWheelTime.current = now;
-          goToPhase(phaseRef.current - 1);
-        }
-      }
-    };
-
-    // 键盘支持
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (window.scrollY > 15) return;
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        if (phaseRef.current < 8) {
-          e.preventDefault();
-          goToPhase(phaseRef.current + 1);
-        }
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        if (phaseRef.current > 0) {
-          e.preventDefault();
-          goToPhase(phaseRef.current - 1);
-        }
-      }
-    };
-
-    // 监听全局滚动，当用户从下方平滑回到顶部时恢复
-    const handleScroll = () => {
-      if (window.scrollY <= 5 && phaseRef.current === 8) {
-        // 维持在第8分镜
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [goToPhase]);
-
-  // ── 关键动效映射 ──
-  // 1. 手机位置与旋转
-  const x = useTransform(p,
-    [0,   0.04, 0.16,  0.28,  0.38,       0.48,       0.58, 1.0],
-    [0,   0,    -side, -side, -side + 32, -side + 32, side, side]
-  );
-  const y = useTransform(p,
-    [0,                       0.04,                    0.16, 0.48, 0.58, 1.0],
-    [height * 0.12 + h * 0.5, height * 0.12 + h * 0.5, 25,   25,   20,   20]
-  );
-  const rotateX = useTransform(p, [0, 0.04, 0.16], [18, 18, 0]);
-  const rotateY = useTransform(p, [0, 0.16, 0.48, 0.58, 1.0], [0, 6, 4, -6, -6]);
-  const phoneScale = useTransform(p, [0, 0.16, 0.48, 0.58, 1.0], [1.06, 1, 1, 1, 1]);
-
-  // 2. 背景颜色：首屏与规划区为暖沙白(#fcfaf6)，Phase 5 之后进入灰蓝暗夜(#293e42)
-  const background = useTransform(p,
-    [0,         0.48,      0.58,      1.0],
-    ['#fcfaf6', '#fcfaf6', '#293e42', '#293e42']
-  );
-
-  // 3. 首页退场：在 p 从 0 到 0.07 之间迅速退净，绝无虚影
-  const heroOpacity = useTransform(p, [0, 0.06], [1, 0]);
-  const heroY = useTransform(p, [0, 0.08], [0, -60]);
-
-  // 4. 右侧规划内容出现：在 p=0.08 开始淡入，p=0.14 完全就位，同第一次下滚结束时组成完整画面
-  const planOpacity = useTransform(p, [0.08, 0.14, 0.50, 0.56], [0, 1, 1, 0]);
-
-  // 5. 旅途影像区出现（Phase 5~8）
-  const filmOpacity = useTransform(p, [0.52, 0.58], [0, 1]);
-
-  return (
-    <section
-      className="scroll-story"
-      id="story"
-      ref={ref}
-      aria-label="旅游规划与旅途影像互动展示"
-      data-phase={phase}
-      data-tone={phase === 0 ? 'hero' : phase >= 5 ? 'night' : 'paper'}
-      style={{ height: '100svh', minHeight: '620px', position: 'relative' }}
-    >
-      {/* 锚点支持外部跳转 */}
-      <div id="datong-route" className="story-anchor" style={{ top: '0%' }} />
-      <div id="cultural-track" className="story-anchor" style={{ top: '0%' }} />
-
-      <motion.div
-        className="story-stage"
-        style={{
-          backgroundColor: background,
-          height: '100%',
-          position: 'relative',
-          overflow: 'hidden'
-        }}
-      >
-        {/* 首页背景图：在转场前段彻底退净 */}
-        <motion.div
-          className="hero-background"
-          style={{ opacity: heroOpacity, pointerEvents: phase === 0 ? 'auto' : 'none' }}
-        >
-          <img src={pictures.hero} alt="树木环绕的古城与寺庙" />
-          <div />
-        </motion.div>
-
-        {/* 首页文字与操作按钮 */}
-        <motion.div
-          className="hero-content"
-          style={{
-            opacity: heroOpacity,
-            y: heroY,
-            pointerEvents: phase === 0 ? 'auto' : 'none'
-          }}
-          aria-hidden={phase !== 0}
-          inert={phase !== 0}
-        >
-          <HeroCopy onExperience={onExperience} onStart={() => goToPhase(1)} />
-        </motion.div>
-
-        {/* 规划区（右侧内容）：与手机到达左侧同步显现 */}
-        <motion.div
-          className="story-planning"
-          style={{
-            opacity: planOpacity,
-            pointerEvents: phase >= 1 && phase < 5 ? 'auto' : 'none'
-          }}
-          aria-hidden={phase < 1 || phase >= 5}
-        >
-          <span className="section-label">
-            <span className="font-mono tracking-wider">TRIP OVERVIEW</span> · 在路上，自有安排
-          </span>
-          <h2 className="section-title">
-            规划你的<br />下一次探索
-          </h2>
-          <p className="section-description">
-            从想去的地方，到沿途的小事，<br />让每一次出发，都多一点期待。
-          </p>
-          <div className="plan-list">
-            {plans.map((item, i) => {
-              const Icon = item.icon;
-              // 分步高亮已出现的内容：已出现的内容保留
-              const isRevealed = phase >= 1;
-              const isHighlighted = (phase === 1 && i === 0) || (phase === 2 && i === 0) || (phase === 3 && i <= 1) || (phase === 4);
-              return (
-                <div className="plan-mask" key={item.title}>
-                  <motion.div
-                    className="plan-line"
-                    animate={{
-                      opacity: isRevealed ? (isHighlighted ? 1 : 0.6) : 0,
-                      y: isRevealed ? 0 : 25,
-                      scale: isHighlighted ? 1.02 : 1
-                    }}
-                    transition={{ duration: 0.35, ease: 'easeOut' }}
-                  >
-                    <span className="plan-icon"><Icon /></span>
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
-                    </div>
-                  </motion.div>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
-
-        {/* 影像区（左侧内容，暗夜场景）：四次滚动展示四组视频短片与文案 */}
-        <motion.div
-          className="story-films"
-          style={{
-            opacity: filmOpacity,
-            pointerEvents: phase >= 5 ? 'auto' : 'none'
-          }}
-          aria-hidden={phase < 5}
-          inert={phase < 5}
-        >
-          <span className="section-label" style={{ color: '#34D399' }}>
-            <span className="font-mono tracking-wider">TRAVEL TRACKER</span> · 影像追迹
-          </span>
-          <h2 className="section-title">
-            走过的路，<br />总有故事留下。
-          </h2>
-
-          <div className="chapter-copy" key={chapter}>
-            <span>{chapters[chapter].location}</span>
-            <h3>{chapters[chapter].title}</h3>
-            <p>{chapters[chapter].text}</p>
-          </div>
-
-          <div className="chapter-tabs" aria-label="选择旅途短片">
-            {chapters.map((c, i) => (
-              <button
-                key={c.title}
-                onClick={() => goToPhase(5 + i)}
-                aria-current={chapter === i ? 'step' : undefined}
-                tabIndex={phase >= 5 ? 0 : -1}
-              >
-                <i />
-                <span>{['石窟', '街巷', '悬空寺', '山野'][i]}</span>
-              </button>
-            ))}
-          </div>
-          <p className="film-note">
-            {phase < 8 ? '继续向下滚动，翻到下一段旅途。' : '再向下滑动，开启实体旅行画册 ↓'}
-          </p>
-        </motion.div>
-
-        {/* 核心手机模型容器：在全页面沿用同一台手机外壳平滑位移 */}
-        <motion.div
-          className="story-phone-position"
-          style={{
-            width: w,
-            height: h,
-            marginLeft: -w / 2,
-            marginTop: -h / 2,
-            x,
-            y,
-            scale: phoneScale,
-            rotateX,
-            rotateY,
-            transformPerspective: 1400
-          }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.1 }}
-        >
-          <Phone progress={p} phase={phase} chapter={chapter} />
-          {[0, 1, 2].map(i => <FloatingNote key={i} p={p} index={i} />)}
-        </motion.div>
-
-        {/* 底部鼠标滚动引导提示 */}
-        <div className={'story-guide ' + (phase === 0 || phase >= 5 ? 'is-white' : '')}>
-          <Mouse size={16} />
-          <span>
-            {phase === 0
-              ? '拨动滚轮，开启探索'
-              : phase >= 5
-              ? (phase === 8 ? '继续下滚，进入画册' : '拨动滚轮，故事继续')
-              : '拨动滚轮，展开下一段'}
-          </span>
-        </div>
-
-        {/* 右侧离散分镜导航点（点击可精准跳转） */}
-        <nav
-          className={'story-stepper ' + (phase === 0 || phase >= 5 ? 'is-white' : '')}
-          aria-label="互动故事分镜导航"
-        >
-          {PHASE_PROGRESS.map((_, i) => (
-            <button
-              key={i}
-              className={phase === i ? 'active' : ''}
-              title={STEP_LABELS[i]}
-              aria-label={STEP_LABELS[i]}
-              onClick={() => goToPhase(i)}
-            >
-              <i />
-              <span className="stepper-tooltip">{STEP_LABELS[i]}</span>
-            </button>
-          ))}
-        </nav>
-      </motion.div>
-    </section>
-  );
+  };
+  useMotionValueEvent(progress, 'change', sync);
+  useLayoutEffect(() => { sync(progress.get()); }, [progress]);
+  const rose = useTransform(progress, [3.28, 3.83], [0, 1]);
+  const white = useTransform(progress, [6.34, 6.91], [0, 1]);
+  return <section ref={story} id="story" className="scroll-story" data-phase={phase}
+    style={{ '--steps': last } as CSSProperties} aria-label="计划、足迹与重温">
+    {anchors.map((id,i) => <span key={id} className="story-anchor" aria-hidden="true" id={id} style={{top: 'calc(' + (i+1) + ' * var(--step))'}}/>)}
+    <div className="story-stage">
+      <motion.div className="stage-bg rose" style={{ opacity: rose }}/>
+      <motion.div className="stage-bg white" style={{ opacity: white }}/>
+      <Hero progress={progress} active={phase === 0} onExperience={onExperience}/>
+      {scenes.map(([id], i) => <SceneCopy key={id} index={i+1} selected={phase === i+1} progress={progress}/>)}
+      <PhoneCarrier progress={progress} phase={phase} reduced={reduced}/>
+      <SevenPhonesAndAlbum phase={phase} progress={progress}/>
+      <ChapterNav progress={progress} phase={phase}/>
+    </div>
+  </section>;
 }

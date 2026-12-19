@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:offline": "npm run build && node tools/offline.mjs",
     "build:pages": "tsc && vite build --outDir docs",
     "preview": "vite preview"
   },
