@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Globe, LockKeyhole, Users, X } from 'lucide-react';
 import { refImage as image } from '../photos';
+import { ReviewCarousel } from './ReviewCarousel';
 import './Details.css';
 
 const privacyOptions = [
@@ -128,15 +129,34 @@ const reviews = [
 ];
 
 function Reviews() {
+  const section = useRef<HTMLElement>(null);
+  const [eager, setEager] = useState(false);
+
+  useEffect(() => {
+    const el = section.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setEager(true);
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        setEager(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '600px 0px' });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="reviews" aria-labelledby="reviews-title" className="details-reviews">
+    <section ref={section} id="reviews" aria-labelledby="reviews-title" className="details-reviews">
       <h2 id="reviews-title">受到很多探险家的挚爱</h2>
       <p>倾听来自山海之间的真实行者声音</p>
-      <div className="review-grid">
+      <ReviewCarousel>
         {reviews.map(review => (
           <article key={review.name} className="review-note">
             <div className="review-photo">
-              <img src={image(review.photo)} alt={review.alt} loading="lazy" decoding="async" />
+              <img src={image(review.photo)} alt={review.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
             </div>
             <div className="review-stars" role="img" aria-label="五星好评">
               {[1, 2, 3, 4, 5].map(n => (
@@ -148,12 +168,12 @@ function Reviews() {
             <h3>“{review.title}”</h3>
             <p>{review.quote}</p>
             <div className="review-byline">
-              <img src={image(review.avatar)} width="40" height="40" alt="" loading="lazy" decoding="async" />
+              <img src={image(review.avatar)} width="40" height="40" alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
               <div><strong>{review.name}</strong><small>{review.description}</small></div>
             </div>
           </article>
         ))}
-      </div>
+      </ReviewCarousel>
     </section>
   );
 }

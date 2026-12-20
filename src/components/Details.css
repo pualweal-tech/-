@@ -528,7 +528,7 @@
 @media (max-width: 760px) {
   .details-section, .footer-section { --unit: .94px; }
   .details-section { padding: 58px 0 0; }
-  .details-container, .details-reviews { width: min(90%, 540px); }
+  .details-container { width: min(90%, 540px); }
   .details-section h2 { font-size: clamp(23px, 6.8vw, 30px); }
   .details-grid { gap: 16px; margin-top: 26px; }
   .details-card { grid-column: 1 / -1; padding: 24px; font-size: 14px; }
@@ -547,12 +547,6 @@
   .traveler-extra span { margin-inline: 8px; }
   .details-media { padding-top: 28px; }
   .details-media ul { font-size: clamp(14px, 3.9vw, 19px); gap: 8px 3.6vw; flex-wrap: wrap; }
-  .details-reviews { padding-top: 72px; }
-  .details-reviews > p { font-size: 14px; margin-bottom: 32px; }
-  .review-grid { grid-template-columns: 1fr; }
-  .review-note { padding: 20px; }
-  .review-note p { font-size: 14px; }
-  .review-note:nth-child(n) { animation-delay: 0s; }
   .footer-cta { padding: 46px 0 110px; }
   .footer-cta h2 { font-size: 27px; }
   .footer-main { grid-template-columns: .9fr 1.5fr; row-gap: 30px; padding: 38px 0 18px; }
@@ -572,11 +566,89 @@
   .privacy-trigger span { opacity: 1; }
   .footer-nav a, .footer-help summary { min-height: 44px; }
 }
+
+/* The outer deck owns the arrows. Only the inner row scrolls. */
+@media (max-width: 760px), (max-width: 960px) and (max-height: 535px) and (pointer: coarse) {
+  #reviews.details-reviews {
+    width: 100%;
+    padding-top: 72px;
+    scroll-margin-top: 14px;
+  }
+  .details-reviews > p { font-size: 14px; margin-bottom: 30px; }
+  .review-deck {
+    --review-width: min(77.5vw, 356px);
+    position: relative;
+    max-width: 460px;
+    margin-inline: auto;
+  }
+  .review-grid {
+    display: flex;
+    gap: clamp(16px, 4.6vw, 22px);
+    padding: 12px calc((100% - var(--review-width)) / 2);
+    margin-block: -12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  .review-grid::-webkit-scrollbar { display: none; }
+  .review-grid:focus-visible { outline-offset: -3px; }
+  .review-note {
+    flex: 0 0 var(--review-width);
+    min-width: 0;
+    padding: 10px 18px 18px;
+    border-radius: 24px;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    box-shadow: 0 5px 18px -8px rgb(13 27 42 / 13%);
+  }
+  /* Do not fade the next card out as it first enters the horizontal viewport. */
+  .review-note[data-visible] { animation: none; }
+  .review-photo {
+    aspect-ratio: auto;
+    height: clamp(252px, 68vw, 283px);
+    margin-inline: -8px;
+    border-radius: 16px;
+  }
+  .review-note:nth-child(2) .review-photo img { object-position: 50% 58%; }
+  .review-stars { margin: 16px 0 8px; gap: 1px; }
+  .review-stars svg { width: 15px; }
+  .review-note h3 { font-size: clamp(16px, 4.25vw, 18px); text-indent: -.44em; }
+  .review-note p { font-size: clamp(13px, 3.5vw, 14px); line-height: 1.65; font-weight: 400; }
+  .review-byline { padding-top: 14px; gap: 10px; }
+  .review-byline img { width: 36px; }
+  .review-byline strong { font-size: 14px; }
+  .review-byline small { font-size: 11.5px; }
+  .review-arrow {
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    color: white;
+    border: 2px solid transparent;
+    background: var(--green) padding-box;
+    filter: drop-shadow(0 2px 4px rgb(13 27 42 / 16%));
+    transition: opacity .18s, transform .15s;
+  }
+  .review-prev { left: 14px; }
+  .review-next { right: 14px; }
+  .review-arrow:disabled { opacity: 0; pointer-events: none; }
+  .review-arrow:enabled:active { transform: scale(.92); }
+  .footer-forest {
+    top: clamp(-164px, -38vw, -130px);
+    clip-path: polygon(0 5%, 100% 16%, 100% 100%, 0 100%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .details-is-charging .details-battery-fill { transform: none; }
   .details-adfree[data-visible] .wave-palm, .details-adfree[data-visible] .wave-mark,
   .review-note[data-visible], .details-is-charging .details-battery-fill, .details-is-charging .battery-well {
     animation: none;
   }
-  .privacy-trigger span { transition: none; }
+  .privacy-trigger span, .review-arrow { transition: none; }
 }

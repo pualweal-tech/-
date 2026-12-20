@@ -109,7 +109,10 @@ function PhoneCarrier({ progress, phase, reduced }: { progress: Progress; phase:
       const actions = stage.querySelector<HTMLElement>('.hero-actions')!;
       const copy = actions.offsetParent as HTMLElement;
       const bottom = copy.offsetTop + actions.offsetTop + actions.offsetHeight;
-      const start = Math.max(bottom + Math.min(38, h*.041), h * (small ? .60 : .634));
+      // Leave room for the scenery without anchoring the shorter phone copy to the old gap.
+      const start = small && w <= 540 && h >= w
+        ? Math.max(bottom + Math.min(48, Math.max(32, h * .055)), h * .5)
+        : Math.max(bottom + Math.min(38, h * .041), h * (small ? .60 : .634));
       coverY = start + half - h / 2;
       Object.assign(el.style, { width: phoneH * aspect + 'px', height: phoneH + 'px',
         marginTop: -phoneH / 2 + 'px', marginLeft: -phoneH * aspect / 2 + 'px' });
