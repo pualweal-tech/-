@@ -20,9 +20,8 @@ const last = 10;
 const anchors = [...scenes.map(s => s[0]), 'multi-devices', 'gather', 'album', 'travel-book'];
 
 type Progress = MotionValue<number>;
-type StoryProps = { onExperience: () => void };
 
-function Hero({ progress, onExperience, active }: StoryProps & { progress: Progress; active: boolean }) {
+function Hero({ progress, active }: { progress: Progress; active: boolean }) {
   const y = useTransform(progress, [0, .79], ['0%', '-100%']);
   return <motion.div style={{ y }} className="hero" inert={!active} aria-hidden={!active}>
     <div className="hero-photo">
@@ -37,7 +36,7 @@ function Hero({ progress, onExperience, active }: StoryProps & { progress: Progr
       <h1>适合你所有探险的<br/>一站式旅行 App</h1>
       <p>加入旅行者的行列，使用「屿间」寻找、记录并重温你的旅程。无论是山川徒步、跨国自驾，还是城市闲步，皆可优雅收录。</p>
       <div className="hero-actions">
-        <GetApp onClick={onExperience}/>
+        <GetApp/>
         <div className="rating">
           <div aria-hidden="true">{[0,1,2,3,4].map(n => <Star key={n} fill="currentColor"/>)}</div>
           <b>4.9 分 (46,000+ 评价)</b>
@@ -143,7 +142,7 @@ function ChapterNav({ progress, phase }: { progress: Progress; phase: number }) 
   </motion.nav>;
 }
 
-export function UnifiedScrollytelling({ onExperience }: StoryProps) {
+export function UnifiedScrollytelling() {
   const story = useRef<HTMLElement>(null);
   const reduced = !!useReducedMotion();
   const progress = useSectionProgress(story, last, reduced);
@@ -166,7 +165,7 @@ export function UnifiedScrollytelling({ onExperience }: StoryProps) {
     <div className="story-stage">
       <motion.div className="stage-bg rose" style={{ opacity: rose }}/>
       <motion.div className="stage-bg white" style={{ opacity: white }}/>
-      <Hero progress={progress} active={phase === 0} onExperience={onExperience}/>
+      <Hero progress={progress} active={phase === 0}/>
       {scenes.map(([id], i) => <SceneCopy key={id} index={i+1} selected={phase === i+1} progress={progress}/>)}
       <PhoneCarrier progress={progress} phase={phase} reduced={reduced}/>
       <SevenPhonesAndAlbum phase={phase} progress={progress}/>

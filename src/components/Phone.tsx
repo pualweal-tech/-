@@ -49,7 +49,7 @@ const ribbon = 'M87.3 157 L27.3 196 L261.7 348.8';
 export const RouteMap = memo(function RouteMap({ tracking = false }: { tracking?: boolean }) {
   return <div className="yj-atlas">
     <svg viewBox="0 0 315.475 474" preserveAspectRatio="none" role="img" aria-label="山西大同、云冈石窟、浑源悬空寺旅行路线示意图">
-      <image href={refImage(2)} width="1065.6" height="637.1" x="-393.46" y="-115.09" preserveAspectRatio="none" />
+      <image href={refImage(2)} width="480" height="504" x="-80" y="-8" preserveAspectRatio="none" />
       <path className="yj-route" d={ribbon} stroke={tracking ? '#97ffe9' : '#e2494a'} strokeWidth={tracking ? '3.2' : '2.8'}
         strokeDasharray={tracking ? undefined : '5 4'} strokeLinecap={tracking ? 'round' : 'butt'} fill="none" pathLength={tracking ? 1 : undefined} />
       {!tracking && <path d="M41 179l-3 10 11 2M244 332l4 9-11 3" fill="none" stroke="#e2494a" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />}

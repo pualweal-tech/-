@@ -1,14 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { GetApp, Wordmark } from './Brand';
+import { appUrl, GetApp, Wordmark } from './Brand';
 
 const links = [
   ['datong-route', '旅行计划'], ['cultural-track', '旅行足迹'],
   ['multi-devices', '重温旅途'], ['travel-book', '旅行书'],
-  ['details', '关于屿间'], ['reviews', '用户评价'], ['download', '获取 App'],
+  ['details', '关于屿间'], ['reviews', '用户评价'],
 ];
 
-export function Navbar({ onExperience, onLogin }: { onExperience: () => void; onLogin: () => void }) {
+export function Navbar() {
   const [menu, setMenu] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -50,9 +50,9 @@ export function Navbar({ onExperience, onLogin }: { onExperience: () => void; on
   return <header className={'site-header' + (compact ? ' compact' : '')} ref={header}>
     <div className="nav-wrap">
       <a href="#top" aria-label="屿间，返回首页" onClick={close}><Wordmark/></a>
-      <button className="login" type="button" onClick={() => { close(); onLogin(); }} aria-haspopup="dialog">登录</button>
+      <a className="login" href={appUrl} onClick={close}>登录</a>
       <span className="nav-app" inert={!compact}>
-        <GetApp onClick={() => { close(); onExperience(); }}/>
+        <GetApp onClick={close}/>
       </span>
       <button className="menu-toggle" type="button" ref={toggle} aria-expanded={menu}
         aria-label={menu ? '关闭导航' : '打开导航'} aria-controls="main-navigation" onClick={() => setMenu(!menu)}>
@@ -61,6 +61,7 @@ export function Navbar({ onExperience, onLogin }: { onExperience: () => void; on
     </div>
     <nav id="main-navigation" hidden={!menu} aria-label="主要导航">
       {links.map(([id, label]) => <a key={id} href={'#' + id} onClick={close}>{label}</a>)}
+      <a href={appUrl} onClick={close}>获取 App</a>
     </nav>
   </header>;
 }

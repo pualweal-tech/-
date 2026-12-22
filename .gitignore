@@ -2,3 +2,10 @@ node_modules/
 dist/
 *.log
 .DS_Store
+/public/app/app.js
+/public/app/index.html
+.env
+.env.*
+*.zip
+*.mp4
+/测试记录/

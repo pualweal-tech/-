@@ -2,17 +2,15 @@ import { GetApp, Sail, Wordmark } from './Brand';
 import './Details.css';
 import { refImage } from '../photos';
 
-type FooterProps = { onExperience: () => void };
-
-export function Footer({ onExperience }: FooterProps) {
+export function Footer() {
   return (
     <footer className="footer-section">
       <section className="footer-cta" id="download" aria-labelledby="download-title">
         <div className="footer-forest" aria-hidden="true">
           <img src={refImage(23)} loading="lazy" decoding="async" alt="" />
         </div>
-        <h2 id="download-title">即刻下载屿间，<br />加入探险者的行列吧！</h2>
-        <GetApp onClick={onExperience} />
+        <h2 id="download-title">即刻体验屿间，<br />加入探险者的行列吧！</h2>
+        <GetApp />
       </section>
       <div className="footer-base">
         <div className="footer-main">
@@ -37,7 +35,7 @@ export function Footer({ onExperience }: FooterProps) {
             </details>
             <details>
               <summary>现在可以安装应用吗？</summary>
-              <p>目前是毕业设计演示，客户端尚未上架。点击「获取 App」可先体验网页中的旅行功能展示。</p>
+              <p>点击「获取 App」即可进入网页体验版，无需安装。用任意昵称登录，旅行记录只保存在当前浏览器中。</p>
             </details>
             <details>
               <summary>这里的路线可以直接导航吗？</summary>

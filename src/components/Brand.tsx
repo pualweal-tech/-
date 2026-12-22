@@ -20,10 +20,12 @@ export function Sail() {
   </svg>;
 }
 
-export function GetApp({ onClick }: { onClick: () => void }) {
-  return <button type="button" className="get-app" aria-haspopup="dialog" onClick={onClick}>
+export const appUrl = location.protocol === 'file:' ? './app/index.html' : './app/';
+
+export function GetApp({ onClick }: { onClick?: () => void }) {
+  return <a className="get-app" href={appUrl} onClick={onClick}>
     <Sail/>获取 App
-  </button>;
+  </a>;
 }
 
 /** Stagger each glyph's held poses so the baseline and the block never jump. */

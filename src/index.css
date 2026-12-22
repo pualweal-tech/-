@@ -105,9 +105,10 @@ html[data-paused] *, .scroll-story[data-away] * { animation-play-state: paused !
   border-bottom: 1px solid #ffffff25; pointer-events: none; transition: opacity .25s;
 }
 .site-header.compact::after { opacity: 0 }
-.nav-wrap > a { color: var(--action); margin-right: auto; display: flex; align-items: center; min-height: 44px }
+.nav-wrap > a:first-child { color: var(--action); margin-right: auto; display: flex; align-items: center; min-height: 44px }
 .nav-wrap .wordmark { width: clamp(64px,5vw,95px); filter: drop-shadow(0 1px 3px #faf7e966) }
 .login {
+  display: inline-flex; align-items: center;
   padding: 0 15px; height: 36px; font-size: 14px; font-weight: 500;
   background: #555d596e; border: 1px solid #fafafae0; border-radius: 12px;
   box-shadow: 0 3px 10px #0811091c; white-space: nowrap;
@@ -228,19 +229,6 @@ html[data-paused] *, .scroll-story[data-away] * { animation-play-state: paused !
   position: absolute; inset: -4px 0; border-radius: 14px; pointer-events: none;
   background: #fffcf2ea; box-shadow: 0 2px 12px #19262214;
 }
-
-/* Experience dialog uses native focus trapping, dismissal and focus return. */
-.experience-dialog { padding: 0; border: none; color: var(--ink); background: #fffef9; border-radius: 25px; width: min(440px,92vw); margin: auto; max-height: 90svh }
-.experience-dialog::backdrop { background: #072c2699; backdrop-filter: blur(6px) }
-.experience-dialog > div { padding: clamp(22px,4vw,36px) }
-.experience-dialog .close { position: absolute; top: 18px; right: 18px; border-radius: 50%; display: grid; place-items:center; width: 42px; height: 42px; background: #eff2e8 }
-.experience-dialog .wordmark { color: var(--action) }
-.experience-dialog h2 { font-size: 24px; line-height: 1.35; margin: 24px 0 12px }
-.experience-dialog p { font-size: 14px; color: #52665d; margin-bottom: 20px }
-.experience-dialog a { display:flex; align-items:center; gap: 13px; font-weight: 600; background: #ecf1e7; border-radius: 14px; padding: 12px 15px; margin-top: 9px }
-.experience-dialog a:hover { background: #dcead9 }
-.experience-dialog a svg { color: var(--green); flex: none }
-.experience-dialog small { display: block; color: #52665d; font-weight: 400; margin-top: 3px; font-size: 12px }
 
 @media (max-width: 960px) {
   .nav-wrap .wordmark { width: 58px }
